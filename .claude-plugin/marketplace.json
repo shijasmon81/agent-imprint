@@ -13,7 +13,7 @@
     {
       "name": "imprint-roles",
       "source": "./plugins/imprint-roles",
-      "description": "All 19 role packs in one plugin: pick your role in the chat, and only that role's standards and procedures are loaded.",
+      "description": "All 19 role packs in one plugin: pick your roles from the / menu (for example /role-teacher).",
       "category": "productivity"
     },
     {

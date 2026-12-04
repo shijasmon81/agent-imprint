@@ -57,72 +57,69 @@ function skillBody(file: string): string {
 }
 
 /**
- * One plugin with every role. A single small skill holds the role list;
- * each role's standards and procedures are separate files that Claude reads
- * only for the role the user picks, so unused roles cost no tokens.
+ * One plugin with every role. Each role is its own skill (/role-<id>), so the
+ * user picks roles from the / menu, or Claude activates one when the work
+ * clearly fits. A role's procedures are separate files beside its SKILL.md,
+ * read only when a task needs them.
  */
 function buildAllRoles(packs: Pack[]): void {
   const out = join(PLUGINS, 'imprint-roles');
-  const skill = join(out, 'skills', 'role-packs');
   mkdirSync(join(out, '.claude-plugin'), { recursive: true });
   writeFileSync(join(out, '.claude-plugin', 'plugin.json'), json({
     name: 'imprint-roles',
     displayName: 'imprint: all role packs',
     version: VERSION,
-    description: `Standards and step-by-step procedures for ${packs.length} jobs in one plugin. Tell Claude your role, or several, and only those roles are loaded.`,
+    description: `Standards and step-by-step procedures for ${packs.length} jobs. Pick your role, or several, from the / menu (for example /role-teacher).`,
     author: AUTHOR,
     license: 'MIT',
     keywords: ['role-pack', 'roles', 'procedures', 'standards'],
   }));
 
-  const rows: string[] = [];
   for (const p of packs) {
-    const dir = join(skill, 'roles', p.id);
+    const name = `role-${p.id}`;
+    const dir = join(out, 'skills', name);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'standards.md'), standardsSkill(p).replace(/^---\n[\s\S]*?\n---\n+/, ''));
-    for (const s of p.skills ?? []) writeFileSync(join(dir, `${s}.md`), skillBody(join(SRC, p.id, 'skills', s, 'SKILL.md')));
-    rows.push(`| ${p.name} | ${p.category} | \`roles/${p.id}/\` | ${(p.skills ?? []).map((s) => `\`${s}.md\``).join(', ')} |`);
+    const procedures: string[] = [];
+    for (const s of p.skills ?? []) {
+      const src = join(SRC, p.id, 'skills', s, 'SKILL.md');
+      const desc = /\ndescription: (.+)\n/.exec(readFileSync(src, 'utf8'))![1]!;
+      writeFileSync(join(dir, `${s}.md`), skillBody(src));
+      procedures.push(`- \`${s}.md\`: ${desc}`);
+    }
+    const article = /^[AEIOU]/i.test(p.name) ? 'an' : 'a';
+    const description =
+      `${p.name} role: working standards and step-by-step procedures for ${p.description.toLowerCase()}. ` +
+      `Use when the user picks this role, says they work as ${article} ${p.name.toLowerCase()}, or asks for help with this kind of work.`;
+    writeFileSync(join(dir, 'SKILL.md'), [
+      '---',
+      `name: ${name}`,
+      `description: ${description}`,
+      '---',
+      '',
+      `# ${p.name} role`,
+      '',
+      `When this role is activated, confirm in one line ("${p.name} role active."). If memory is available, offer to remember the user's roles for future chats.`,
+      '',
+      '## Standards',
+      '',
+      'Follow these for the rest of the conversation:',
+      '',
+      ...p.rules.map((r) => `- ${r}`),
+      '',
+      '## Procedures',
+      '',
+      'When a task matches one of these, read the file and follow its steps:',
+      '',
+      ...procedures,
+      '',
+      '## Working with other roles',
+      '',
+      '- The user may activate several roles. Keep all of them active until the user removes one.',
+      '- If two roles disagree on a standard, follow the role the current task belongs to. If that is unclear, ask.',
+      "- The user's own instructions always win over any standard.",
+      '',
+    ].join('\n'));
   }
-
-  const names = packs.map((p) => p.name.toLowerCase());
-  const description =
-    `Working standards and step-by-step procedures for ${packs.length} jobs: ${names.join(', ')}. ` +
-    'Use when the user states their role or roles, asks to choose or change roles, or does work that belongs to one of these roles.';
-  if (description.length > 1024) throw new Error(`role-packs description is ${description.length} chars (max 1024)`);
-
-  writeFileSync(join(skill, 'SKILL.md'), [
-    '---',
-    'name: role-packs',
-    `description: ${description}`,
-    '---',
-    '',
-    '# Role packs',
-    '',
-    '## Knowing the roles',
-    '',
-    'The user can have one role or several (for example "ML engineer and teacher").',
-    '',
-    "1. If the user's roles are clear from this conversation or from memory, use them.",
-    '2. If not, and the task clearly belongs to one role, assume it and say so in one short line.',
-    '3. If it is unclear, ask which role or roles fit, offering the closest few from the table below.',
-    '4. When the user picks, adds, removes or changes roles, confirm the active roles in one line. If memory is available, offer to remember them for future chats.',
-    "5. If the user's job is not in the table, say so plainly. Offer the closest role or roles, or to continue without a pack. Never invent a pack that does not exist.",
-    '',
-    '## Using the roles',
-    '',
-    "1. For each active role, read `roles/<role>/standards.md` and follow those standards for the rest of the conversation.",
-    "2. For each task, find the active role it belongs to. If one of that role's procedures matches, read that procedure file and follow its steps.",
-    '3. If two active roles disagree on a standard, follow the role the current task belongs to. If that is unclear, ask.',
-    '4. Read only the files of active roles. Do not load other roles.',
-    "5. The user's own instructions always win over any standard.",
-    '',
-    '## Roles',
-    '',
-    '| Role | Category | Folder | Procedures |',
-    '|---|---|---|---|',
-    ...rows,
-    '',
-  ].join('\n'));
 
   execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'imprint-roles.zip'), '.'], { cwd: out });
 }
@@ -190,7 +187,7 @@ function build(): void {
       {
         name: 'imprint-roles',
         source: './plugins/imprint-roles',
-        description: `All ${packs.length} role packs in one plugin: pick your role in the chat, and only that role's standards and procedures are loaded.`,
+        description: `All ${packs.length} role packs in one plugin: pick your roles from the / menu (for example /role-teacher).`,
         category: 'productivity',
       },
       ...packs.map((p) => ({
