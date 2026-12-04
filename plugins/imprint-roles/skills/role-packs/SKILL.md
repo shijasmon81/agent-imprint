@@ -1,23 +1,27 @@
 ---
 name: role-packs
-description: Working standards and step-by-step procedures for 19 jobs: accountant, business analyst, customer support agent, data scientist, devops engineer, engineering manager, financial analyst, frontend engineer, hr & recruiter, marketing manager, ml engineer, product manager, project manager, qa engineer, researcher, sales executive, software engineer, teacher, ux designer. Use when the user states their role or job, asks to choose or change their role, or does work that belongs to one of these roles.
+description: Working standards and step-by-step procedures for 19 jobs: accountant, business analyst, customer support agent, data scientist, devops engineer, engineering manager, financial analyst, frontend engineer, hr & recruiter, marketing manager, ml engineer, product manager, project manager, qa engineer, researcher, sales executive, software engineer, teacher, ux designer. Use when the user states their role or roles, asks to choose or change roles, or does work that belongs to one of these roles.
 ---
 
 # Role packs
 
-## Knowing the role
+## Knowing the roles
 
-1. If the user's role is clear from this conversation or from memory, use it.
-2. If not, and the task fits one role, assume that role and say so in one short line.
-3. If it is unclear, ask which role fits, offering the closest few from the table below.
-4. When the user picks or changes a role, confirm it in one line. If memory is available, offer to remember it for future chats.
+The user can have one role or several (for example "ML engineer and teacher").
 
-## Using the role
+1. If the user's roles are clear from this conversation or from memory, use them.
+2. If not, and the task clearly belongs to one role, assume it and say so in one short line.
+3. If it is unclear, ask which role or roles fit, offering the closest few from the table below.
+4. When the user picks, adds, removes or changes roles, confirm the active roles in one line. If memory is available, offer to remember them for future chats.
+5. If the user's job is not in the table, say so plainly. Offer the closest role or roles, or to continue without a pack. Never invent a pack that does not exist.
 
-1. Read `roles/<role>/standards.md` and follow those standards for the rest of the conversation.
-2. When a task matches one of that role's procedures, read that procedure file and follow its steps.
-3. Read only the files for the active role. Do not load other roles.
-4. The user's own instructions always win over a standard.
+## Using the roles
+
+1. For each active role, read `roles/<role>/standards.md` and follow those standards for the rest of the conversation.
+2. For each task, find the active role it belongs to. If one of that role's procedures matches, read that procedure file and follow its steps.
+3. If two active roles disagree on a standard, follow the role the current task belongs to. If that is unclear, ask.
+4. Read only the files of active roles. Do not load other roles.
+5. The user's own instructions always win over any standard.
 
 ## Roles
 

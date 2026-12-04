@@ -88,8 +88,8 @@ Install a pack's procedures as a plugin too: `claude plugin install pack-softwar
 
 **In the Claude desktop app or claude.ai** (any role, no terminal needed): go to *Plugins → Add → Upload a plugin*
 and upload from the [`releases/`](releases/) folder:
-- `imprint-roles.zip`: **every role in one plugin.** Tell Claude your role ("I'm an accountant"), or it asks when
-  unclear; only that role's standards and procedures are read, so other roles cost nothing. With memory on, Claude can
+- `imprint-roles.zip`: **every role in one plugin.** Tell Claude your role, or several ("I'm an ML engineer and I
+  teach"), or it asks when unclear; only those roles' standards and procedures are read, so other roles cost nothing. With memory on, Claude can
   remember your role across chats.
 - or `pack-<id>.zip` for a single role. The standards and procedures become skills Claude uses in your chats.
 (Learning needs Claude Code; uploaded packs give you the standards and procedures.)

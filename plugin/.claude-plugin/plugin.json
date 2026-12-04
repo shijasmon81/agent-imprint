@@ -1,7 +1,7 @@
 {
   "name": "imprint",
   "displayName": "imprint",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.",
   "author": {
     "name": "Shijasmon H"
