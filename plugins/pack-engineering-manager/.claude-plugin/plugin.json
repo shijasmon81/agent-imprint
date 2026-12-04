@@ -1,7 +1,7 @@
 {
   "name": "pack-engineering-manager",
   "displayName": "Engineering Manager pack",
-  "version": "0.2.1",
+  "version": "1.0.0-beta.1",
   "description": "Engineering Manager role pack: Running a team: updates, decisions, feedback and incidents. Standards and step-by-step procedures as skills.",
   "author": {
     "name": "Shijasmon H"

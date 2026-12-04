@@ -1,6 +1,6 @@
 {
   "name": "agent-imprint",
-  "version": "0.2.1",
+  "version": "1.0.0-beta.1",
   "description": "Your AI agent learns how you work, and stops wasting tokens on its own context. Local-first.",
   "type": "module",
   "bin": {

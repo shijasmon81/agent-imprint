@@ -1,7 +1,7 @@
 {
   "name": "imprint-roles",
   "displayName": "imprint: all role packs",
-  "version": "0.2.1",
+  "version": "1.0.0-beta.1",
   "description": "Standards and step-by-step procedures for 19 jobs in one plugin. Tell Claude your role, or several, and only those roles are loaded.",
   "author": {
     "name": "Shijasmon H"
