@@ -12,7 +12,7 @@ import { HOOKS } from './hook.js';
 import { claudeHookConfig, installClaudeHooks, installedHooks, pluginStatus, uninstallClaudeHooks } from './install.js';
 import { collectStats } from './stats.js';
 import { editRuleText, evidenceFor, getRule, listRules, reclassify, scan, setRuleKind, setRuleStatus, } from './store.js';
-const HELP = `imprint: learns your coding standards from how you work with AI agents
+const HELP = `imprint: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
   imprint init                     Scan past sessions and show what was learned

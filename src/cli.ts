@@ -16,7 +16,7 @@ import {
 } from './store.ts';
 import type { RuleKind, RuleStatus } from './types.ts';
 
-const HELP = `imprint: learns your coding standards from how you work with AI agents
+const HELP = `imprint: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
   imprint init                     Scan past sessions and show what was learned

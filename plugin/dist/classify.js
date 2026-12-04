@@ -7,6 +7,7 @@
  * not a task. Ambiguous rules are marked 'unsure' and can be settled by the
  * optional LLM pass (llm.ts) or by the developer (`imprint mark`).
  */
+const GENERAL = /\b(every|each|always|never)\b|\b(for|in|to) (all|any)\b/i;
 const PREFERENCE_CUES = [
     {
         re: /\b(always|never|every time|whenever|from now on|by default|going forward|in general|as a rule|in (this|our|the) (repo|project|codebase|team))\b/i,
@@ -25,6 +26,12 @@ const PREFERENCE_CUES = [
         weight: 1,
         reason: 'about code style or tooling',
     },
+    {
+        re: /\b(cite|citations?|sources?|references?|tone|voice|wording|formatting|bullet points?|tables?|headings?|summar(y|ies)|concise|formal|informal|currency|decimals?|rounding|units|calculations?|templates?|style guide|spelling|oxford comma|emails?|reports?|slides?|charts?|invoices?|journal entr(y|ies)|clients?|customers?|students?|candidates?)\b/i,
+        weight: 1,
+        reason: 'about how work is written, presented or done',
+    },
+    { re: /\b(every|each)\b|\b(for|in|to) (all|any)\b/i, weight: 1, reason: 'applies generally (every/each/all)' },
 ];
 const TASK_CUES = [
     { re: /\?|^(how|why|what|where|when|which|can you|could you|is it|are there)\b/i, weight: -2, reason: 'is a question' },
@@ -34,6 +41,7 @@ const TASK_CUES = [
         re: /^(put|add|remove|delete|move|change|fix|update|rename|make|show|create|send|confirm|check|run|open|write|build|try)\b/i,
         weight: -1,
         reason: 'starts with a one-off action',
+        notIfGeneral: true,
     },
     { re: /\b(need to|want to|let'?s|we only need|can we)\b/i, weight: -1, reason: 'expresses an immediate need' },
     { re: /\b[\w-]+\.(ts|tsx|js|jsx|py|go|rs|java|md|json|ya?ml|html|css)\b|\bline \d+\b/i, weight: -1, reason: 'names a specific file or line' },
@@ -45,7 +53,10 @@ export function classifyHeuristic(text, evidence = 1) {
     const t = text.trim();
     let score = 0;
     const reasons = [];
+    const general = GENERAL.test(t);
     for (const cue of [...PREFERENCE_CUES, ...TASK_CUES]) {
+        if (cue.notIfGeneral && general)
+            continue;
         if (cue.re.test(t)) {
             score += cue.weight;
             reasons.push(`${cue.weight > 0 ? '+' : ''}${cue.weight} ${cue.reason}`);

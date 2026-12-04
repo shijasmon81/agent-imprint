@@ -101,13 +101,13 @@ function build(): void {
 
   writeFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), json({
     name: 'imprint',
-    description: 'imprint: learns your coding standards from your agent sessions and saves tokens, plus role packs for any job',
+    description: 'imprint: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
     owner: AUTHOR,
     plugins: [
       {
         name: 'imprint',
         source: './plugin',
-        description: 'Learns your coding standards from how you work with AI agents, and keeps big or repeated content out of the context to save tokens.',
+        description: 'Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.',
       },
       ...packs.map((p) => ({
         name: `pack-${p.id}`,

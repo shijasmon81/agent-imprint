@@ -17,6 +17,17 @@ test('durable preferences', () => {
   ]) assert.equal(classifyHeuristic(t).kind, 'preference', t);
 });
 
+test('durable preferences outside coding', () => {
+  for (const t of [
+    'Always cite the source for every figure',
+    'Use British spelling in client emails',
+    'Do not use bullet points in reports to clients',
+    'Show every calculation with its inputs',
+    'Keep a formal tone with candidates',
+    'Round only the final amounts, never intermediate figures',
+  ]) assert.equal(classifyHeuristic(t).kind, 'preference', t);
+});
+
 test('one-off task instructions', () => {
   for (const t of [
     'How do I share this with the team',
