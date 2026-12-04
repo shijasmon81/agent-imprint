@@ -16,7 +16,8 @@
     "Report honestly what was tested and what was not"
   ],
   "skills": [
+    "bug-fix-workflow",
     "code-review",
-    "bug-fix-workflow"
+    "pull-request-description"
   ]
 }

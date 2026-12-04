@@ -1,0 +1,15 @@
+{
+  "name": "pack-sales-executive",
+  "displayName": "Sales Executive pack",
+  "version": "0.1.0",
+  "description": "Sales Executive role pack: Prospecting, discovery calls and deals. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "sales & marketing",
+    "sales-executive"
+  ]
+}

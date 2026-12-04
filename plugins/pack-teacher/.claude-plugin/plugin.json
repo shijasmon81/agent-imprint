@@ -1,0 +1,15 @@
+{
+  "name": "pack-teacher",
+  "displayName": "Teacher pack",
+  "version": "0.1.0",
+  "description": "Teacher role pack: Lesson planning, assessment and feedback. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "education",
+    "teacher"
+  ]
+}

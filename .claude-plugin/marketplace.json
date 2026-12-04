@@ -17,10 +17,28 @@
       "category": "finance"
     },
     {
+      "name": "pack-business-analyst",
+      "source": "./plugins/pack-business-analyst",
+      "description": "Business Analyst role pack: Requirements, processes and stakeholder alignment.",
+      "category": "business"
+    },
+    {
+      "name": "pack-customer-support",
+      "source": "./plugins/pack-customer-support",
+      "description": "Customer Support Agent role pack: Resolving customer issues clearly and kindly.",
+      "category": "operations"
+    },
+    {
       "name": "pack-data-scientist",
       "source": "./plugins/pack-data-scientist",
       "description": "Data Scientist role pack: Analysis, modeling and experiments that others can trust.",
       "category": "data"
+    },
+    {
+      "name": "pack-devops-engineer",
+      "source": "./plugins/pack-devops-engineer",
+      "description": "DevOps Engineer role pack: Infrastructure, deployments and reliability.",
+      "category": "engineering"
     },
     {
       "name": "pack-engineering-manager",
@@ -29,16 +47,82 @@
       "category": "management"
     },
     {
+      "name": "pack-financial-analyst",
+      "source": "./plugins/pack-financial-analyst",
+      "description": "Financial Analyst role pack: Financial models, forecasts and performance analysis.",
+      "category": "finance"
+    },
+    {
+      "name": "pack-frontend-engineer",
+      "source": "./plugins/pack-frontend-engineer",
+      "description": "Frontend Engineer role pack: Building accessible, fast user interfaces.",
+      "category": "engineering"
+    },
+    {
+      "name": "pack-hr-recruiter",
+      "source": "./plugins/pack-hr-recruiter",
+      "description": "HR & Recruiter role pack: Hiring, interviewing and onboarding fairly.",
+      "category": "people"
+    },
+    {
+      "name": "pack-marketing-manager",
+      "source": "./plugins/pack-marketing-manager",
+      "description": "Marketing Manager role pack: Campaigns, content and performance measurement.",
+      "category": "sales & marketing"
+    },
+    {
+      "name": "pack-ml-engineer",
+      "source": "./plugins/pack-ml-engineer",
+      "description": "ML Engineer role pack: Training, deploying and monitoring machine learning models.",
+      "category": "data"
+    },
+    {
+      "name": "pack-product-manager",
+      "source": "./plugins/pack-product-manager",
+      "description": "Product Manager role pack: Discovery, specs and prioritization.",
+      "category": "product"
+    },
+    {
       "name": "pack-project-manager",
       "source": "./plugins/pack-project-manager",
       "description": "Project Manager role pack: Planning, tracking and communicating projects.",
       "category": "management"
     },
     {
+      "name": "pack-qa-engineer",
+      "source": "./plugins/pack-qa-engineer",
+      "description": "QA Engineer role pack: Test planning, bug reports and release checks.",
+      "category": "engineering"
+    },
+    {
+      "name": "pack-researcher",
+      "source": "./plugins/pack-researcher",
+      "description": "Researcher role pack: Literature reviews, methods and academic writing.",
+      "category": "research"
+    },
+    {
+      "name": "pack-sales-executive",
+      "source": "./plugins/pack-sales-executive",
+      "description": "Sales Executive role pack: Prospecting, discovery calls and deals.",
+      "category": "sales & marketing"
+    },
+    {
       "name": "pack-software-engineer",
       "source": "./plugins/pack-software-engineer",
       "description": "Software Engineer role pack: Writing, reviewing and fixing production code.",
       "category": "engineering"
+    },
+    {
+      "name": "pack-teacher",
+      "source": "./plugins/pack-teacher",
+      "description": "Teacher role pack: Lesson planning, assessment and feedback.",
+      "category": "education"
+    },
+    {
+      "name": "pack-ux-designer",
+      "source": "./plugins/pack-ux-designer",
+      "description": "UX Designer role pack: User research, flows and usable interfaces.",
+      "category": "design"
     }
   ]
 }

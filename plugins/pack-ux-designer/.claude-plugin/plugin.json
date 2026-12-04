@@ -1,0 +1,15 @@
+{
+  "name": "pack-ux-designer",
+  "displayName": "UX Designer pack",
+  "version": "0.1.0",
+  "description": "UX Designer role pack: User research, flows and usable interfaces. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "design",
+    "ux-designer"
+  ]
+}

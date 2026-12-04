@@ -51,17 +51,31 @@ imprint classify --llm       # optional: Claude reviews undecided rules (needs A
 
 ## Role packs
 
-A ready-made starting point for a job, so imprint is useful on day one. Each pack has up to 15 short
+A ready-made starting point for a job, so imprint is useful on day one: 19 roles across engineering, data, product, design, business, finance, sales, support, people, research and education. Each pack has up to 15 short
 **standards** (loaded every session) and **procedures** as skills (loaded only when relevant, so they cost no
 tokens until used).
 
-| Pack | Category | Procedures |
-|---|---|---|
-| `software-engineer` | Engineering | code review, bug-fix workflow |
-| `data-scientist` | Data | analysis checklist |
-| `engineering-manager` | Management | weekly status update, incident review |
-| `project-manager` | Management | project kickoff |
-| `accountant` | Finance | month-end close, bank reconciliation |
+| Pack | Category | Standards | Procedures |
+|---|---|---|---|
+| `business-analyst` | Business | 8 | process mapping, requirements gathering |
+| `data-scientist` | Data | 10 | analysis checklist, results report |
+| `ml-engineer` | Data | 9 | model card, model release checklist |
+| `ux-designer` | Design | 8 | design handoff, usability test plan |
+| `teacher` | Education | 8 | lesson plan, rubric |
+| `devops-engineer` | Engineering | 10 | incident response, production deploy |
+| `frontend-engineer` | Engineering | 10 | accessibility check, ui component build |
+| `qa-engineer` | Engineering | 8 | bug report, test plan |
+| `software-engineer` | Engineering | 10 | bug fix workflow, code review, pull request description |
+| `accountant` | Finance | 10 | bank reconciliation, expense review, month end close |
+| `financial-analyst` | Finance | 9 | forecast model, variance analysis |
+| `engineering-manager` | Management | 9 | incident review, one on one, weekly status update |
+| `project-manager` | Management | 9 | project kickoff, risk review |
+| `customer-support` | Operations | 8 | escalation handoff, support reply |
+| `hr-recruiter` | People | 8 | job description, structured interview |
+| `product-manager` | Product | 9 | feature prioritization, product requirements doc |
+| `researcher` | Research | 8 | literature review, paper structure |
+| `marketing-manager` | Sales & Marketing | 8 | campaign brief, campaign performance report |
+| `sales-executive` | Sales & Marketing | 8 | discovery call prep, follow up email |
 
 **In Claude Code**, with learning:
 ```sh

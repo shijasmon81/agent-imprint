@@ -1,0 +1,15 @@
+{
+  "name": "pack-business-analyst",
+  "displayName": "Business Analyst pack",
+  "version": "0.1.0",
+  "description": "Business Analyst role pack: Requirements, processes and stakeholder alignment. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "business",
+    "business-analyst"
+  ]
+}

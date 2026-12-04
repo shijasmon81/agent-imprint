@@ -58,6 +58,16 @@ function build(): void {
     mkdirSync(dir, { recursive: true });
   }
 
+  // Skill names must be unique across packs: someone may install several packs together.
+  const owner = new Map<string, string>();
+  for (const p of packs) {
+    for (const s of [...(p.skills ?? []), `${p.id}-standards`]) {
+      if (owner.has(s)) throw new Error(`skill "${s}" is in both ${owner.get(s)} and ${p.id}: skill names must be unique`);
+      owner.set(s, p.id);
+    }
+    if ((p.skills ?? []).length < 2) throw new Error(`packs/${p.id}: needs at least 2 procedures (skills)`);
+  }
+
   for (const p of packs) {
     const out = join(PLUGINS, `pack-${p.id}`);
     mkdirSync(join(out, '.claude-plugin'), { recursive: true });

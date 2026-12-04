@@ -1,0 +1,15 @@
+{
+  "name": "pack-hr-recruiter",
+  "displayName": "HR & Recruiter pack",
+  "version": "0.1.0",
+  "description": "HR & Recruiter role pack: Hiring, interviewing and onboarding fairly. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "people",
+    "hr-recruiter"
+  ]
+}

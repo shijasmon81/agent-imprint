@@ -1,0 +1,15 @@
+{
+  "name": "pack-researcher",
+  "displayName": "Researcher pack",
+  "version": "0.1.0",
+  "description": "Researcher role pack: Literature reviews, methods and academic writing. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "research",
+    "researcher"
+  ]
+}

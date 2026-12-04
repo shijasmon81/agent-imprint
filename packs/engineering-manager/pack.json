@@ -15,7 +15,8 @@
     "Keep documents short; move detail to an appendix"
   ],
   "skills": [
-    "weekly-status-update",
-    "incident-review"
+    "incident-review",
+    "one-on-one",
+    "weekly-status-update"
   ]
 }

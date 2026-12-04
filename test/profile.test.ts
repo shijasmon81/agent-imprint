@@ -13,7 +13,8 @@ const REAL_PACKS = join(import.meta.dirname, '..', 'packs');
 
 test('every shipped pack is valid and small enough to be cheap', () => {
   const packs = listPacks(REAL_PACKS);
-  assert.ok(packs.length >= 5);
+  assert.ok(packs.length >= 19);
+  for (const p of packs) assert.ok((p.skills ?? []).length >= 2, `${p.id} needs at least 2 procedures`);
   for (const p of packs) assert.ok(p.rules.length <= 15, p.id);
   assert.ok(packs.some((p) => p.category === 'Finance'), 'not only developer roles');
 });

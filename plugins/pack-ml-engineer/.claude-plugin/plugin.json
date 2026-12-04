@@ -1,0 +1,15 @@
+{
+  "name": "pack-ml-engineer",
+  "displayName": "ML Engineer pack",
+  "version": "0.1.0",
+  "description": "ML Engineer role pack: Training, deploying and monitoring machine learning models. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "data",
+    "ml-engineer"
+  ]
+}

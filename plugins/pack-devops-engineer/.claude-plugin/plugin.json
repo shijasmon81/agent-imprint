@@ -1,0 +1,15 @@
+{
+  "name": "pack-devops-engineer",
+  "displayName": "DevOps Engineer pack",
+  "version": "0.1.0",
+  "description": "DevOps Engineer role pack: Infrastructure, deployments and reliability. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "engineering",
+    "devops-engineer"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "pack-product-manager",
+  "displayName": "Product Manager pack",
+  "version": "0.1.0",
+  "description": "Product Manager role pack: Discovery, specs and prioritization. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "product",
+    "product-manager"
+  ]
+}
