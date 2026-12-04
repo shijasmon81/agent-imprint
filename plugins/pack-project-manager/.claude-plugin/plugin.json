@@ -1,0 +1,15 @@
+{
+  "name": "pack-project-manager",
+  "displayName": "Project Manager pack",
+  "version": "0.1.0",
+  "description": "Project Manager role pack: Planning, tracking and communicating projects. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "management",
+    "project-manager"
+  ]
+}

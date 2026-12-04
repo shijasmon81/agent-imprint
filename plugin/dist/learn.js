@@ -1,0 +1,90 @@
+const MAX_RULE_LEN = 160;
+export function normalizeKey(s) {
+    return s
+        .toLowerCase()
+        .replace(/[`'"]/g, '')
+        .replace(/[^a-z0-9@./_+-]+/g, ' ')
+        .trim();
+}
+function firstSentence(text) {
+    return text.split(/\n|(?<=[.!?])\s/)[0].trim();
+}
+function clean(s) {
+    return s.replace(/[\s.!,;:]+$/, '').replace(/\s+/g, ' ').trim();
+}
+function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+export function ruleFromCorrection(text) {
+    let s = firstSentence(text);
+    // "use X instead of Y" / "use X not Y" / "use X rather than Y"
+    const swap = /\buse\s+(.+?)\s+(?:instead of|rather than|not)\s+(.+)$/i.exec(s);
+    if (swap) {
+        const [a, b] = [clean(swap[1]), clean(swap[2])];
+        return { key: normalizeKey(`use ${a} over ${b}`), text: `Use ${a} instead of ${b}` };
+    }
+    // Strip conversational lead-ins: "no, ...", "actually ...", "wrong. ..."
+    for (let prev = ''; prev !== s;) {
+        prev = s;
+        s = s.replace(/^(no|nope|actually|wrong|stop|please)\b[\s,.:!-]*/i, '');
+    }
+    s = clean(s.replace(/^don'?t\b/i, 'Do not').replace(/^we\s+(use|prefer)\b/i, '$1'));
+    if (s.split(' ').length < 2)
+        return null; // "no." alone carries no rule
+    const ruleText = capitalize(s).slice(0, MAX_RULE_LEN);
+    return { key: normalizeKey(ruleText), text: ruleText };
+}
+/** First two tokens of a shell command, e.g. "npm install" or "git push". */
+export function commandPrefix(command) {
+    const tokens = command.trim().split(/\s+/).filter((t) => !/^[A-Z_]+=/.test(t));
+    if (!tokens.length)
+        return null;
+    const second = tokens[1] && !tokens[1].startsWith('-') ? ` ${tokens[1]}` : '';
+    return `${tokens[0]}${second}`;
+}
+const RUNNERS = new Set(['npm', 'pnpm', 'yarn', 'bun', 'npx', 'pnpx', 'bunx', 'python', 'python3', 'uv', 'poetry', 'cargo', 'go', 'make', 'docker']);
+const SUBCOMMAND_WRAPPERS = new Set(['run', 'exec', 'x', '-m']);
+/** Identity of a command for learning its output size: "npm test", "npm run build", "python -m pytest". */
+export function noisyKey(command) {
+    const first = command.split(/&&|\|\||;|\|/)[0].trim();
+    const tokens = first.split(/\s+/).filter((t) => t && !/^[A-Z_]+=/.test(t));
+    if (!tokens.length)
+        return null;
+    const out = [tokens[0]];
+    const second = tokens[1];
+    if (second && (!second.startsWith('-') || SUBCOMMAND_WRAPPERS.has(second))) {
+        out.push(second);
+        if (RUNNERS.has(tokens[0]) && SUBCOMMAND_WRAPPERS.has(second) && tokens[2])
+            out.push(tokens[2]);
+    }
+    return out.join(' ');
+}
+/** True when a command already limits its own output. */
+export function isNarrowed(command) {
+    return /\|\s*(head|tail|grep|rg|wc|less|jq|awk|sed)\b|(?<![\d&])>{1,2}\s*[^&\s]|--silent\b|--quiet\b|\s-q\b|\s-s\b|--reporter[= ]dot\b/.test(command);
+}
+export function ruleFromSignal(s) {
+    switch (s.kind) {
+        case 'correction':
+            return ruleFromCorrection(s.text);
+        case 'rejection': {
+            if (!s.text.startsWith('Bash: '))
+                return null; // file edits are rejected for content, not tool
+            const prefix = commandPrefix(s.text.slice('Bash: '.length));
+            if (!prefix)
+                return null;
+            return { key: normalizeKey(`ask before ${prefix}`), text: `Ask before running \`${prefix}\`` };
+        }
+        case 'user_modified_edit':
+            return null; // v0.2: diff agent proposal vs. final content to learn style rules
+        case 'noisy_output': {
+            const key = noisyKey(s.text);
+            if (!key)
+                return null;
+            return {
+                key: normalizeKey(`quiet ${key}`),
+                text: `Keep \`${key}\` output short (pipe through \`tail -n 80\` or use a quiet flag)`,
+            };
+        }
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "imprint",
+  "description": "imprint: learns your coding standards from your agent sessions and saves tokens, plus role packs for any job",
+  "owner": {
+    "name": "Shijasmon H"
+  },
+  "plugins": [
+    {
+      "name": "imprint",
+      "source": "./plugin",
+      "description": "Learns your coding standards from how you work with AI agents, and keeps big or repeated content out of the context to save tokens."
+    },
+    {
+      "name": "pack-accountant",
+      "source": "./plugins/pack-accountant",
+      "description": "Accountant role pack: Bookkeeping, reconciliations, closing and reporting.",
+      "category": "finance"
+    },
+    {
+      "name": "pack-data-scientist",
+      "source": "./plugins/pack-data-scientist",
+      "description": "Data Scientist role pack: Analysis, modeling and experiments that others can trust.",
+      "category": "data"
+    },
+    {
+      "name": "pack-engineering-manager",
+      "source": "./plugins/pack-engineering-manager",
+      "description": "Engineering Manager role pack: Running a team: updates, decisions, feedback and incidents.",
+      "category": "management"
+    },
+    {
+      "name": "pack-project-manager",
+      "source": "./plugins/pack-project-manager",
+      "description": "Project Manager role pack: Planning, tracking and communicating projects.",
+      "category": "management"
+    },
+    {
+      "name": "pack-software-engineer",
+      "source": "./plugins/pack-software-engineer",
+      "description": "Software Engineer role pack: Writing, reviewing and fixing production code.",
+      "category": "engineering"
+    }
+  ]
+}

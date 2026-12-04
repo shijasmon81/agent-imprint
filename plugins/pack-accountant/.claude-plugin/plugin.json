@@ -1,0 +1,15 @@
+{
+  "name": "pack-accountant",
+  "displayName": "Accountant pack",
+  "version": "0.1.0",
+  "description": "Accountant role pack: Bookkeeping, reconciliations, closing and reporting. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "finance",
+    "accountant"
+  ]
+}

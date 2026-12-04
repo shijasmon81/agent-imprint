@@ -1,0 +1,15 @@
+{
+  "name": "pack-data-scientist",
+  "displayName": "Data Scientist pack",
+  "version": "0.1.0",
+  "description": "Data Scientist role pack: Analysis, modeling and experiments that others can trust. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "data",
+    "data-scientist"
+  ]
+}

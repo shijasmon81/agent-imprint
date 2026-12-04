@@ -1,0 +1,132 @@
+# agent-imprint
+
+**Your AI agent learns how you work, and stops wasting tokens on its own context.**
+
+imprint learns your standards from what you do, not what you write down, and teaches them to your AI agents.
+
+No hand-written `CLAUDE.md` / `AGENTS.md`. imprint watches how you work with coding agents
+(corrections you make, tool calls you block, edits you change) and turns repeated behavior into
+rules. You approve them, and every new session starts with them.
+
+```
+observe → learn rule → you approve → inject → measure
+```
+
+- **Local-first.** Everything stays in `~/.imprint/imprint.db`. No telemetry, no network calls.
+- **Transparent.** Every rule shows the evidence behind it. Nothing is injected without your approval.
+- **Cheap.** Detection is heuristic (no LLM). Injection only sends approved rules for the current project.
+
+## Install
+
+**Claude Code (plugin):** in a session, run
+
+```
+/plugin install imprint --marketplace shijasmon81/agent-imprint
+```
+
+or from a terminal:
+```sh
+claude plugin marketplace add shijasmon81/agent-imprint
+claude plugin install imprint@imprint
+```
+Then start a new session. `/imprint:status`, `/imprint:tokens`, `/imprint:rules` and `/imprint:saver` are available,
+and the agent can run `imprint` while the plugin is enabled. Requires Node 22.13+.
+
+For the `imprint` command in your own terminal, from a clone: `npm install && npm run build && npm link`.
+
+**Without the plugin system:** `imprint install claude-code --write` adds the hooks to `~/.claude/settings.json`
+(timestamped backup first; `imprint uninstall claude-code` removes only imprint's hooks).
+
+**Safety:** `imprint disable` turns every hook into a no-op instantly; `IMPRINT_DISABLE=1` does the same per shell.
+Hooks never block your session: any error is swallowed. `imprint doctor` checks the install.
+
+## First run
+
+```sh
+imprint init                 # scan past sessions, list candidate rules (one-off tasks are hidden)
+imprint show 3               # the evidence and reasoning behind rule #3
+imprint approve 3 5          # approve the ones that are really you
+imprint classify --llm       # optional: Claude reviews undecided rules (needs ANTHROPIC_API_KEY)
+```
+
+## Role packs
+
+A ready-made starting point for a job, so imprint is useful on day one. Each pack has up to 15 short
+**standards** (loaded every session) and **procedures** as skills (loaded only when relevant, so they cost no
+tokens until used).
+
+| Pack | Category | Procedures |
+|---|---|---|
+| `software-engineer` | Engineering | code review, bug-fix workflow |
+| `data-scientist` | Data | analysis checklist |
+| `engineering-manager` | Management | weekly status update, incident review |
+| `project-manager` | Management | project kickoff |
+| `accountant` | Finance | month-end close, bank reconciliation |
+
+**In Claude Code**, with learning:
+```sh
+imprint profile set software-engineer      # pack standards become rules; reject any you disagree with
+imprint profile mode pack+learn            # pack | pack+learn (default) | learn
+imprint profile show
+```
+Learned rules always come before pack rules, and a pack rule you reject stays rejected even if you re-add the pack.
+Install a pack's procedures as a plugin too: `claude plugin install pack-software-engineer@imprint`.
+
+**In the Claude desktop app or claude.ai** (any role, no terminal needed): go to *Plugins → Add → Upload a plugin*
+and upload `pack-<id>.zip` from the [`releases/`](releases/) folder. The standards and procedures become skills Claude uses in your chats.
+(Learning needs Claude Code; uploaded packs give you the standards and procedures.)
+
+**Add a pack:** create `packs/<id>/pack.json` and `packs/<id>/skills/<skill>/SKILL.md`, then `npm run build:packs`.
+The build validates it, generates the plugin and the zip, and adds it to the marketplace.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `init` / `scan` | Ingest agent transcripts (incremental) |
+| `rules [--status candidate\|approved\|rejected\|all]` | List rules with evidence counts |
+| `show <id>` | Rule plus the signals behind it |
+| `approve <id...> [--project <path>]` | Approve globally or for one project |
+| `reject <id...>` / `edit <id> <text>` | Curate rules |
+| `stats` | Corrections per week, injections, token cost |
+| `classify [--llm] [--all]` | Re-score rules; `--llm` asks Claude to review undecided ones (opt-in, sends rule text and short snippets) |
+| `mark <id...> preference\|task` | Override the classifier; your decision is final |
+| `saver on\|off\|status\|set` | Token saver |
+| `tokens [--days N]` | Token audit |
+| `profile list\|set\|add\|remove\|show\|mode` | Role packs |
+| `disable` / `enable` / `doctor` / `debug on\|off` | Safety and diagnostics |
+
+## Signals (v0.1)
+
+| Signal | Source | Becomes |
+|---|---|---|
+| Correction ("no, use fetch not axios") | your prompt after an agent turn | `Use fetch instead of axios` |
+| Blocked shell command | rejected tool call | ``Ask before running `npm install` `` |
+| Edit you changed before accepting | `userModified` edits | stored for v0.2 diff learning |
+
+## Supported agents
+
+- [x] Claude Code
+- [ ] Codex CLI
+- [ ] MCP server (any MCP-capable agent)
+- [ ] GitHub Copilot
+
+## Roadmap
+
+- **v0.2**: learn style rules from agent-output vs. committed-code diffs; Codex adapter;
+  optional trimming of large MCP tool outputs.
+- **v0.3**: rule compliance checking (did the agent follow it?), auto-retire unused rules;
+  MCP server; adapter plugin interface.
+- **Later**: compile stable rules into linters / pre-commit hooks so they cost zero tokens.
+
+## Development
+
+```sh
+npm test          # node:test, runs TypeScript directly
+npm run typecheck
+IMPRINT_HOME=/tmp/imprint-dev node src/cli.ts init   # isolated database
+```
+
+## License
+
+MIT © Shijasmon H. See [LICENSE](LICENSE).

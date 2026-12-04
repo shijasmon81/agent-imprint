@@ -1,0 +1,42 @@
+{
+  "name": "imprint",
+  "displayName": "imprint",
+  "version": "0.1.0",
+  "description": "Learns your coding standards from how you work with AI agents, and saves tokens by keeping big or repeated content out of the context. Local-only.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "preferences",
+    "memory",
+    "tokens",
+    "context",
+    "hooks"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "commands": {
+    "status": {
+      "description": "Check that imprint is installed and working",
+      "content": "Run `imprint doctor` and `imprint saver status` with the Bash tool. Report in a few lines whether imprint is healthy, whether the token saver is on, and any problem it lists."
+    },
+    "tokens": {
+      "description": "Where your tokens went and what the saver saved",
+      "argumentHint": "[days]",
+      "content": "Run `imprint tokens --days <N>` with the Bash tool, using the number the user gave as N, or 30 if none. Show the output, then give the two or three most useful takeaways in plain words."
+    },
+    "rules": {
+      "description": "Review what imprint has learned about how you work",
+      "content": "Run `imprint rules` with the Bash tool and show the list. Explain that the user can approve rules with `imprint approve <id...>`, reject them with `imprint reject <id...>`, and see the evidence for one with `imprint show <id>`. Do not approve or reject anything yourself unless the user asks."
+    },
+    "saver": {
+      "description": "Turn the token saver on or off, or show its settings",
+      "argumentHint": "on|off|status",
+      "content": "Run `imprint saver <on, off or status>` with the Bash tool, using the word the user gave, or status if none. Report the result in one line."
+    }
+  },
+  "homepage": "https://github.com/shijasmon81/agent-imprint",
+  "repository": "https://github.com/shijasmon81/agent-imprint"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "agent-imprint",
+  "version": "0.1.0",
+  "description": "Your AI agent learns how you work, and stops wasting tokens on its own context. Local-first.",
+  "type": "module",
+  "bin": {
+    "imprint": "plugin/dist/cli.js"
+  },
+  "files": [
+    "plugin"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x plugin/dist/cli.js plugin/bin/imprint && npm run build:packs --silent",
+    "validate": "claude plugin validate . && claude plugin validate ./plugin",
+    "dev": "node src/cli.ts",
+    "test": "node --test --test-reporter=spec 'test/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "build:packs": "node --no-warnings scripts/build-packs.ts"
+  },
+  "author": "Shijasmon H",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "zod": "^4.6.7"
+  },
+  "homepage": "https://github.com/shijasmon81/agent-imprint",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shijasmon81/agent-imprint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shijasmon81/agent-imprint/issues"
+  }
+}

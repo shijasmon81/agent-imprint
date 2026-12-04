@@ -1,0 +1,15 @@
+{
+  "name": "pack-software-engineer",
+  "displayName": "Software Engineer pack",
+  "version": "0.1.0",
+  "description": "Software Engineer role pack: Writing, reviewing and fixing production code. Standards and step-by-step procedures as skills.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "engineering",
+    "software-engineer"
+  ]
+}
