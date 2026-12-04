@@ -18,7 +18,8 @@
     "dev": "node src/cli.ts",
     "test": "node --test --test-reporter=spec 'test/*.test.ts'",
     "typecheck": "tsc --noEmit",
-    "build:packs": "node --no-warnings scripts/build-packs.ts"
+    "build:packs": "node --no-warnings scripts/build-packs.ts",
+    "dev:install": "npm run build --silent && claude plugin marketplace update imprint && claude plugin update imprint@imprint"
   },
   "author": "Shijasmon H",
   "license": "MIT",
