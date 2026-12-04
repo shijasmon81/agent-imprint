@@ -1,6 +1,6 @@
 ---
 name: role-project-manager
-description: Project Manager role: working standards and step-by-step procedures for planning, tracking and communicating projects. Use when the user picks this role, says they work as a project manager, or asks for help with this kind of work.
+description: Project Manager role: working standards and step-by-step procedures for planning, tracking and communicating projects. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # Project Manager role
@@ -27,6 +27,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `project-kickoff.md`: Prepare a project kickoff: charter, scope, plan and roles. Use when starting a new project or writing a project charter.
 - `risk-review.md`: Run a project risk review and update the risk log. Use for regular risk reviews or when a project seems at risk.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your Project Manager work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

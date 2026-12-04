@@ -1,6 +1,6 @@
 ---
 name: role-frontend-engineer
-description: Frontend Engineer role: working standards and step-by-step procedures for building accessible, fast user interfaces. Use when the user picks this role, says they work as a frontend engineer, or asks for help with this kind of work.
+description: Frontend Engineer role: working standards and step-by-step procedures for building accessible, fast user interfaces. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # Frontend Engineer role
@@ -28,6 +28,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `accessibility-check.md`: Check a page or component for accessibility problems against WCAG 2.2 AA. Use when building or reviewing UI, or when asked about accessibility.
 - `ui-component-build.md`: Workflow for building a new UI component that is reusable, accessible and tested. Use when asked to create or refactor a component.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your Frontend Engineer work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

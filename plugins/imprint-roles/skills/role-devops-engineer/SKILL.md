@@ -1,6 +1,6 @@
 ---
 name: role-devops-engineer
-description: DevOps Engineer role: working standards and step-by-step procedures for infrastructure, deployments and reliability. Use when the user picks this role, says they work as a devops engineer, or asks for help with this kind of work.
+description: DevOps Engineer role: working standards and step-by-step procedures for infrastructure, deployments and reliability. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # DevOps Engineer role
@@ -28,6 +28,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `incident-response.md`: First-response playbook for a production incident: assess, communicate, mitigate, record. Use when something is broken or degraded in production.
 - `production-deploy.md`: Safe production deployment checklist with verification and rollback. Use before, during and after deploying to production.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your DevOps Engineer work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

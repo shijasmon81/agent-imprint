@@ -1,6 +1,6 @@
 ---
 name: role-ml-engineer
-description: ML Engineer role: working standards and step-by-step procedures for training, deploying and monitoring machine learning models. Use when the user picks this role, says they work as a ml engineer, or asks for help with this kind of work.
+description: ML Engineer role: working standards and step-by-step procedures for training, deploying and monitoring machine learning models. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # ML Engineer role
@@ -27,6 +27,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `model-card.md`: Write a model card documenting a model's purpose, data, performance and limits. Use when documenting or handing over a model.
 - `model-release-checklist.md`: Checklist before releasing a machine learning model to production. Use when shipping, replacing or retraining a production model.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your ML Engineer work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

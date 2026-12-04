@@ -1,6 +1,6 @@
 ---
 name: role-researcher
-description: Researcher role: working standards and step-by-step procedures for literature reviews, methods and academic writing. Use when the user picks this role, says they work as a researcher, or asks for help with this kind of work.
+description: Researcher role: working standards and step-by-step procedures for literature reviews, methods and academic writing. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # Researcher role
@@ -26,6 +26,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `literature-review.md`: Run a systematic literature review and synthesize the results. Use when reviewing research on a topic or writing a related-work section.
 - `paper-structure.md`: Structure and draft a research paper section by section. Use when writing or revising an academic paper or report.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your Researcher work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

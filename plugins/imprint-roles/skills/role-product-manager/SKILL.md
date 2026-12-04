@@ -1,6 +1,6 @@
 ---
 name: role-product-manager
-description: Product Manager role: working standards and step-by-step procedures for discovery, specs and prioritization. Use when the user picks this role, says they work as a product manager, or asks for help with this kind of work.
+description: Product Manager role: working standards and step-by-step procedures for discovery, specs and prioritization. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # Product Manager role
@@ -27,6 +27,13 @@ When a task matches one of these, read the file and follow its steps:
 
 - `feature-prioritization.md`: Prioritize a backlog or list of feature ideas with a transparent scoring method. Use when deciding what to build next.
 - `product-requirements-doc.md`: Write a product requirements document (PRD) for a feature. Use when specifying a new feature or product change.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your Product Manager work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 

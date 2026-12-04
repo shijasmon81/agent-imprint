@@ -86,10 +86,9 @@ function buildAllRoles(packs: Pack[]): void {
       writeFileSync(join(dir, `${s}.md`), skillBody(src));
       procedures.push(`- \`${s}.md\`: ${desc}`);
     }
-    const article = /^[AEIOU]/i.test(p.name) ? 'an' : 'a';
     const description =
       `${p.name} role: working standards and step-by-step procedures for ${p.description.toLowerCase()}. ` +
-      `Use when the user picks this role, says they work as ${article} ${p.name.toLowerCase()}, or asks for help with this kind of work.`;
+      'Use when the user picks this role, says it is their job, or asks for help with this kind of work.';
     writeFileSync(join(dir, 'SKILL.md'), [
       '---',
       `name: ${name}`,
@@ -111,6 +110,13 @@ function buildAllRoles(packs: Pack[]): void {
       'When a task matches one of these, read the file and follow its steps:',
       '',
       ...procedures,
+      '',
+      '## Learning the user\'s preferences',
+      '',
+      '- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.',
+      `- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your ${p.name} work?" Save it only if the user says yes.`,
+      '- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).',
+      '- Remembered preferences override the standards above.',
       '',
       '## Working with other roles',
       '',

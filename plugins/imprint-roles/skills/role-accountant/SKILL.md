@@ -1,6 +1,6 @@
 ---
 name: role-accountant
-description: Accountant role: working standards and step-by-step procedures for bookkeeping, reconciliations, closing and reporting. Use when the user picks this role, says they work as an accountant, or asks for help with this kind of work.
+description: Accountant role: working standards and step-by-step procedures for bookkeeping, reconciliations, closing and reporting. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
 ---
 
 # Accountant role
@@ -29,6 +29,13 @@ When a task matches one of these, read the file and follow its steps:
 - `bank-reconciliation.md`: How to reconcile a bank account to the ledger and explain every difference. Use when reconciling a bank or card account.
 - `expense-review.md`: Review expense claims or supplier invoices for accuracy, policy compliance and correct coding. Use when approving or checking expenses or invoices.
 - `month-end-close.md`: Month-end close checklist for a small or mid-sized business. Use when closing the books for a month or preparing monthly financial statements.
+
+## Learning the user's preferences
+
+- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.
+- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your Accountant work?" Save it only if the user says yes.
+- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).
+- Remembered preferences override the standards above.
 
 ## Working with other roles
 
