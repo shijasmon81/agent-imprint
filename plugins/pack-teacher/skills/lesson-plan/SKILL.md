@@ -5,6 +5,8 @@ description: Create a lesson plan with objectives, activities and checks for und
 
 # Lesson plan
 
+If the topic, learners' level or session length is missing, ask for them in one short question before drafting. Do not choose the topic yourself.
+
 1. **Details:** subject, level, length, prior knowledge expected.
 2. **Objectives:** 1-3 measurable ones ("Students will be able to ...").
 3. **Starter (5-10 min):** activate prior knowledge or hook interest.

@@ -87,7 +87,11 @@ Learned rules always come before pack rules, and a pack rule you reject stays re
 Install a pack's procedures as a plugin too: `claude plugin install pack-software-engineer@imprint`.
 
 **In the Claude desktop app or claude.ai** (any role, no terminal needed): go to *Plugins → Add → Upload a plugin*
-and upload `pack-<id>.zip` from the [`releases/`](releases/) folder. The standards and procedures become skills Claude uses in your chats.
+and upload from the [`releases/`](releases/) folder:
+- `imprint-roles.zip`: **every role in one plugin.** Tell Claude your role ("I'm an accountant"), or it asks when
+  unclear; only that role's standards and procedures are read, so other roles cost nothing. With memory on, Claude can
+  remember your role across chats.
+- or `pack-<id>.zip` for a single role. The standards and procedures become skills Claude uses in your chats.
 (Learning needs Claude Code; uploaded packs give you the standards and procedures.)
 
 **Add a pack:** create `packs/<id>/pack.json` and `packs/<id>/skills/<skill>/SKILL.md`, then `npm run build:packs`.

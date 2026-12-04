@@ -1,0 +1,16 @@
+{
+  "name": "imprint-roles",
+  "displayName": "imprint: all role packs",
+  "version": "0.2.0",
+  "description": "Standards and step-by-step procedures for 19 jobs in one plugin. Tell Claude your role, and only that role is loaded.",
+  "author": {
+    "name": "Shijasmon H"
+  },
+  "license": "MIT",
+  "keywords": [
+    "role-pack",
+    "roles",
+    "procedures",
+    "standards"
+  ]
+}

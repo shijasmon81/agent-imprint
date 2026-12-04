@@ -51,6 +51,78 @@ function standardsSkill(p: Pack): string {
   ].join('\n');
 }
 
+/** Strip a SKILL.md's front matter, keeping the instructions. */
+function skillBody(file: string): string {
+  return readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n+/, '');
+}
+
+/**
+ * One plugin with every role. A single small skill holds the role list;
+ * each role's standards and procedures are separate files that Claude reads
+ * only for the role the user picks, so unused roles cost no tokens.
+ */
+function buildAllRoles(packs: Pack[]): void {
+  const out = join(PLUGINS, 'imprint-roles');
+  const skill = join(out, 'skills', 'role-packs');
+  mkdirSync(join(out, '.claude-plugin'), { recursive: true });
+  writeFileSync(join(out, '.claude-plugin', 'plugin.json'), json({
+    name: 'imprint-roles',
+    displayName: 'imprint: all role packs',
+    version: VERSION,
+    description: `Standards and step-by-step procedures for ${packs.length} jobs in one plugin. Tell Claude your role, and only that role is loaded.`,
+    author: AUTHOR,
+    license: 'MIT',
+    keywords: ['role-pack', 'roles', 'procedures', 'standards'],
+  }));
+
+  const rows: string[] = [];
+  for (const p of packs) {
+    const dir = join(skill, 'roles', p.id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'standards.md'), standardsSkill(p).replace(/^---\n[\s\S]*?\n---\n+/, ''));
+    for (const s of p.skills ?? []) writeFileSync(join(dir, `${s}.md`), skillBody(join(SRC, p.id, 'skills', s, 'SKILL.md')));
+    rows.push(`| ${p.name} | ${p.category} | \`roles/${p.id}/\` | ${(p.skills ?? []).map((s) => `\`${s}.md\``).join(', ')} |`);
+  }
+
+  const names = packs.map((p) => p.name.toLowerCase());
+  const description =
+    `Working standards and step-by-step procedures for ${packs.length} jobs: ${names.join(', ')}. ` +
+    'Use when the user states their role or job, asks to choose or change their role, or does work that belongs to one of these roles.';
+  if (description.length > 1024) throw new Error(`role-packs description is ${description.length} chars (max 1024)`);
+
+  writeFileSync(join(skill, 'SKILL.md'), [
+    '---',
+    'name: role-packs',
+    `description: ${description}`,
+    '---',
+    '',
+    '# Role packs',
+    '',
+    '## Knowing the role',
+    '',
+    "1. If the user's role is clear from this conversation or from memory, use it.",
+    '2. If not, and the task fits one role, assume that role and say so in one short line.',
+    '3. If it is unclear, ask which role fits, offering the closest few from the table below.',
+    "4. When the user picks or changes a role, confirm it in one line. If memory is available, offer to remember it for future chats.",
+    '',
+    '## Using the role',
+    '',
+    '1. Read `roles/<role>/standards.md` and follow those standards for the rest of the conversation.',
+    '2. When a task matches one of that role\'s procedures, read that procedure file and follow its steps.',
+    '3. Read only the files for the active role. Do not load other roles.',
+    "4. The user's own instructions always win over a standard.",
+    '',
+    '## Roles',
+    '',
+    '| Role | Category | Folder | Procedures |',
+    '|---|---|---|---|',
+    ...rows,
+    '',
+  ].join('\n'));
+
+  execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'imprint-roles.zip'), '.'], { cwd: out });
+}
+
 function build(): void {
   const packs = listPacks(SRC);
   for (const dir of [PLUGINS, RELEASES, CATALOG]) {
@@ -99,6 +171,8 @@ function build(): void {
     execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, `pack-${p.id}.zip`), '.'], { cwd: out });
   }
 
+  buildAllRoles(packs);
+
   writeFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), json({
     name: 'imprint',
     description: 'imprint: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
@@ -108,6 +182,12 @@ function build(): void {
         name: 'imprint',
         source: './plugin',
         description: 'Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.',
+      },
+      {
+        name: 'imprint-roles',
+        source: './plugins/imprint-roles',
+        description: `All ${packs.length} role packs in one plugin: pick your role in the chat, and only that role's standards and procedures are loaded.`,
+        category: 'productivity',
       },
       ...packs.map((p) => ({
         name: `pack-${p.id}`,
@@ -119,7 +199,7 @@ function build(): void {
   }));
 
   console.log(`Built ${packs.length} pack(s): ${packs.map((p) => p.id).join(', ')}`);
-  console.log(`  Claude desktop uploads: releases/pack-<id>.zip`);
+  console.log(`  Claude desktop uploads: releases/pack-<id>.zip, or releases/imprint-roles.zip for every role`);
   console.log(`  Claude Code plugins:    plugins/pack-<id>/ (listed in the marketplace)`);
 }
 
