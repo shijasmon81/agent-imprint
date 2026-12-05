@@ -11,5 +11,6 @@
     "role-pack",
     "education",
     "teacher"
-  ]
+  ],
+  "icon": "./logo.png"
 }

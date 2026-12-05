@@ -11,5 +11,6 @@
     "role-pack",
     "finance",
     "financial-analyst"
-  ]
+  ],
+  "icon": "./logo.png"
 }

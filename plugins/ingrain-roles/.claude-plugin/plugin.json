@@ -12,5 +12,6 @@
     "roles",
     "procedures",
     "standards"
-  ]
+  ],
+  "icon": "./logo.png"
 }

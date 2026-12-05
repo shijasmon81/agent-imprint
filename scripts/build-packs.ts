@@ -18,6 +18,8 @@ const PLUGINS = join(ROOT, 'plugins');
 const RELEASES = join(ROOT, 'releases');
 const CATALOG = join(ROOT, 'plugin', 'packs');
 const AUTHOR = { name: 'Shijasmon H' };
+/** Shown by Anthropic's plugin directory (the app itself does not use it yet). */
+const LOGO = join(ROOT, 'assets', 'logo.png');
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'plugin', '.claude-plugin', 'plugin.json'), 'utf8')).version as string;
 
 const json = (o: unknown) => JSON.stringify(o, null, 2) + '\n';
@@ -73,7 +75,9 @@ function buildAllRoles(packs: Pack[]): void {
     author: AUTHOR,
     license: 'MIT',
     keywords: ['role-pack', 'roles', 'procedures', 'standards'],
+    icon: './logo.png',
   }));
+  cpSync(LOGO, join(out, 'logo.png'));
 
   for (const p of packs) {
     const name = `role-${p.id}`;
@@ -157,7 +161,9 @@ function build(): void {
       author: AUTHOR,
       license: 'MIT',
       keywords: ['role-pack', p.category.toLowerCase(), p.id],
+      icon: './logo.png',
     }));
+    cpSync(LOGO, join(out, 'logo.png'));
 
     const skillsSrc = join(SRC, p.id, 'skills');
     const declared = p.skills ?? [];

@@ -11,5 +11,6 @@
     "role-pack",
     "design",
     "ux-designer"
-  ]
+  ],
+  "icon": "./logo.png"
 }

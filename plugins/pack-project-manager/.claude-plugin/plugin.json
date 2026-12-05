@@ -11,5 +11,6 @@
     "role-pack",
     "management",
     "project-manager"
-  ]
+  ],
+  "icon": "./logo.png"
 }

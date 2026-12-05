@@ -11,5 +11,6 @@
     "role-pack",
     "engineering",
     "frontend-engineer"
-  ]
+  ],
+  "icon": "./logo.png"
 }

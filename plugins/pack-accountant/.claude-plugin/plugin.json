@@ -11,5 +11,6 @@
     "role-pack",
     "finance",
     "accountant"
-  ]
+  ],
+  "icon": "./logo.png"
 }

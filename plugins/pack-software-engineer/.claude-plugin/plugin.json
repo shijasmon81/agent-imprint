@@ -11,5 +11,6 @@
     "role-pack",
     "engineering",
     "software-engineer"
-  ]
+  ],
+  "icon": "./logo.png"
 }

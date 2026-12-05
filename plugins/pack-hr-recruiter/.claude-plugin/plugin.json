@@ -11,5 +11,6 @@
     "role-pack",
     "people",
     "hr-recruiter"
-  ]
+  ],
+  "icon": "./logo.png"
 }

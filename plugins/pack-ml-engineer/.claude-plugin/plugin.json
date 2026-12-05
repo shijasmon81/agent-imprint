@@ -11,5 +11,6 @@
     "role-pack",
     "data",
     "ml-engineer"
-  ]
+  ],
+  "icon": "./logo.png"
 }

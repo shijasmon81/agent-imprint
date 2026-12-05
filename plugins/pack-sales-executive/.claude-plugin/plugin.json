@@ -11,5 +11,6 @@
     "role-pack",
     "sales & marketing",
     "sales-executive"
-  ]
+  ],
+  "icon": "./logo.png"
 }

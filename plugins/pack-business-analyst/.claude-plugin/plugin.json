@@ -11,5 +11,6 @@
     "role-pack",
     "business",
     "business-analyst"
-  ]
+  ],
+  "icon": "./logo.png"
 }

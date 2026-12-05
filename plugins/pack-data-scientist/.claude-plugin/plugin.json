@@ -11,5 +11,6 @@
     "role-pack",
     "data",
     "data-scientist"
-  ]
+  ],
+  "icon": "./logo.png"
 }
