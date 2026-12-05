@@ -109,7 +109,6 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 | `rules [--status candidate\|approved\|rejected\|all]` | List rules with evidence counts |
 | `show <id>` | Rule plus the signals behind it |
 | `remember <rule> [--project <path>]` | Teach a rule directly (`/ingrain:remember push straight to main`); approved at once |
-| `remember <rule> [--project <path>]` | Teach a rule directly (`/ingrain:remember push straight to main`); approved at once |
 | `approve <id...> [--project <path>]` | Approve globally or for one project |
 | `reject <id...>` / `edit <id> <text>` | Curate rules |
 | `stats` | Corrections per week, injections, token cost |
