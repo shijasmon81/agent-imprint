@@ -12,7 +12,7 @@ import { HOOKS, type HookName } from './hook.ts';
 import { claudeHookConfig, installClaudeHooks, installedHooks, pluginStatus, uninstallClaudeHooks } from './install.ts';
 import { collectStats } from './stats.ts';
 import {
-  editRuleText, evidenceFor, getRule, listRules, reclassify, resetLearning, scan, setRuleKind, setRuleStatus, type RuleFilter,
+  editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, scan, setRuleKind, setRuleStatus, type RuleFilter,
 } from './store.ts';
 import type { RuleKind, RuleStatus } from './types.ts';
 
@@ -24,6 +24,8 @@ Usage:
   ingrain rules [--status S|all] [--kind K|all]
                                    List rules (default: candidate preferences + unsure)
   ingrain show <id>                Show a rule, why it was classified, and its evidence
+  ingrain remember <rule> [--project <path>]
+                                   Teach a rule directly; approved at once
   ingrain approve <id...> [--project <path>]
                                    Approve rules (global unless --project)
   ingrain reject <id...>           Reject rules
@@ -181,6 +183,18 @@ async function main() {
       console.log(`status: ${rule.status}  scope: ${rule.scope}  evidence: ${rule.evidence}`);
       console.log(`kind:   ${rule.kind} (decided by ${rule.kindSource})${rule.kindReason ? `\n        ${rule.kindReason}` : ''}\n`);
       for (const e of evidenceFor(db, rule.id)) console.log(`  ${e.ts.slice(0, 10)} ${e.kind.padEnd(10)} ${e.text.slice(0, 100)}`);
+      return;
+    }
+
+    case 'remember': {
+      const said = rest.join(' ');
+      if (!said.trim()) fail('usage: ingrain remember <rule> [--project <path>]   e.g. ingrain remember "push straight to main"');
+      const scope = values.project ?? 'global';
+      const r = rememberRule(openDb(), said, scope);
+      if (!r) fail('That is too short to be a rule. Say what to do, e.g. "use pnpm" or "keep replies short".');
+      if (r.replaced) console.log(`Updated #${r.id} (was: "${r.replaced}")`);
+      console.log(`Remembered #${r.id}: "${r.text}"`);
+      console.log(`Approved for ${scope === 'global' ? 'every project' : scope}. New sessions start with it. Undo: ingrain reject ${r.id}`);
       return;
     }
 

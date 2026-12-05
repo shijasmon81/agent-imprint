@@ -142,3 +142,25 @@ test('a plain instruction becomes a rule only when another session repeats it', 
   resetLearning(db);
   assert.equal(listRules(db).length, 1, 'approved rules survive a full rescan');
 });
+
+test('remember: a rule told directly is approved at once and sent to new sessions', async () => {
+  const { rememberRule } = await import('../src/store.ts');
+  const db = openDb(':memory:');
+  const r = rememberRule(db, "remember: don't force push.")!;
+  assert.equal(r.text, 'Do not force push');
+  const [rule] = listRules(db);
+  assert.equal(rule!.status, 'approved');
+  assert.equal(rule!.kind, 'preference');
+  assert.equal(rule!.kindSource, 'user');
+  assert.deepEqual(rulesForProject(db, '/any/project').map((x) => x.text), ['Do not force push']);
+
+  const again = rememberRule(db, 'never do a force push')!;
+  assert.equal(again.id, r.id, 'the same rule in other words updates it, no duplicate');
+  assert.equal(again.replaced, 'Do not force push');
+  assert.equal(listRules(db).length, 1);
+
+  const local = rememberRule(db, 'use tabs for indentation', '/work/app')!;
+  assert.deepEqual(rulesForProject(db, '/work/app/src').map((x) => x.id).sort(), [r.id, local.id].sort());
+  assert.deepEqual(rulesForProject(db, '/elsewhere').map((x) => x.id), [r.id], 'a project rule stays in its project');
+  assert.equal(rememberRule(db, 'remember'), null, 'nothing to remember');
+});

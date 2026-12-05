@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { listTranscripts, parseTranscript } from './adapters/claude-code.js';
 import { classifyHeuristic } from './classify.js';
 import { transaction } from './db.js';
-import { contentTokens, ruleFromSignal, similar } from './learn.js';
+import { contentTokens, normalizeKey, ruleFromSignal, similar } from './learn.js';
 /** Signal kinds whose rules are worded by people, so paraphrases should merge. */
 const WORDED = new Set(['correction', 'instruction']);
 /**
@@ -88,6 +88,45 @@ export function ingest(db, signals) {
         reclassify(db, [...touched]);
     });
     return { newSignals, newRules };
+}
+const MAX_REMEMBERED = 300;
+/** The developer's own words, tidied into an instruction: "remember: don't force push" -> "Do not force push". */
+export function rememberedText(raw) {
+    const t = raw
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^(please\s+)?(remember|note)( that)?\b[\s:,-]*/i, '')
+        .replace(/^don'?t\b/i, 'Do not')
+        .replace(/[\s.!,;:]+$/, '');
+    return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, MAX_REMEMBERED);
+}
+/**
+ * Save a rule the developer stated directly. It is approved at once and marked
+ * as a preference decided by the developer, so no classifier overrides it.
+ * If an existing rule already says the same thing, that rule takes the new
+ * wording and is approved instead of a near-duplicate being added.
+ */
+export function rememberRule(db, raw, scope = 'global') {
+    const text = rememberedText(raw);
+    if (text.split(' ').length < 2)
+        return null;
+    const key = normalizeKey(text);
+    const now = new Date().toISOString();
+    const tokens = contentTokens(text);
+    const existing = db.prepare(`SELECT id, text FROM rules WHERE key = ?`).get(key) ??
+        db.prepare(`SELECT id, text FROM rules WHERE origin = 'learned'`).all().find((r) => similar(contentTokens(r.text), tokens));
+    let id;
+    if (existing) {
+        id = existing.id;
+        db.prepare(`UPDATE rules SET text = ?, updated_at = ? WHERE id = ?`).run(text, now, id);
+    }
+    else {
+        id = Number(db.prepare(`INSERT INTO rules (key, text, created_at, updated_at) VALUES (?, ?, ?, ?)`).run(key, text, now, now)
+            .lastInsertRowid);
+    }
+    setRuleStatus(db, [id], 'approved', scope);
+    setRuleKind(db, id, 'preference', 'user', 'told directly with ingrain remember');
+    return { id, text, replaced: existing && existing.text !== text ? existing.text : null };
 }
 /**
  * Forget what was learned automatically and not yet decided, so the next scan
