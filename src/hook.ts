@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { loadConfig, type Config } from './config.ts';
 import type { Db } from './db.ts';
+import { rememberOffer } from './offer.ts';
 import { handoffFor, previousSession } from './handoff.ts';
 import { postToolUse, preToolUse, resetReads, type ToolHookInput } from './saver.ts';
 import { contextTokensFromFile, touchSession } from './session.ts';
@@ -14,6 +15,7 @@ import { rulesForProject, scan } from './store.ts';
 interface HookInput extends ToolHookInput {
   transcript_path?: string;
   source?: string; // SessionStart: startup | resume | clear | compact | fork
+  prompt?: string; // UserPromptSubmit: what the person typed
 }
 
 function parseInput(stdin: string): HookInput {
@@ -74,16 +76,24 @@ export function promptHook(db: Db, stdin: string, cfg: Config = loadConfig()): s
   const input = parseInput(stdin);
   const ctx = contextTokensFromFile(input.transcript_path);
   const row = touchSession(db, input, ctx);
+  const out: { systemMessage?: string; hookSpecificOutput?: { hookEventName: string; additionalContext: string } } = {};
+
+  const offer = cfg.askToRemember && input.prompt ? rememberOffer(db, input.prompt, input.session_id) : null;
+  if (offer) out.hookSpecificOutput = { hookEventName: 'UserPromptSubmit', additionalContext: offer };
+
   const s = cfg.saver;
-  if (!s.enabled || !row || !ctx || ctx < s.contextWarnTokens) return '';
-  const nextWarnAt = row.warned_tokens ? row.warned_tokens + s.contextWarnStep : s.contextWarnTokens;
-  if (ctx < nextWarnAt) return '';
-  db.prepare(`UPDATE sessions SET warned_tokens = ? WHERE session_id = ?`).run(ctx, row.session_id);
-  const k = Math.round(ctx / 1000);
-  const tip = s.handoff !== 'off'
-    ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: ingrain will carry a short handoff note into the fresh session.'
-    : 'If you are switching tasks, consider /clear or /compact.';
-  return json({ systemMessage: `ingrain: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}` });
+  if (s.enabled && row && ctx && ctx >= s.contextWarnTokens) {
+    const nextWarnAt = row.warned_tokens ? row.warned_tokens + s.contextWarnStep : s.contextWarnTokens;
+    if (ctx >= nextWarnAt) {
+      db.prepare(`UPDATE sessions SET warned_tokens = ? WHERE session_id = ?`).run(ctx, row.session_id);
+      const k = Math.round(ctx / 1000);
+      const tip = s.handoff !== 'off'
+        ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: ingrain will carry a short handoff note into the fresh session.'
+        : 'If you are switching tasks, consider /clear or /compact.';
+      out.systemMessage = `ingrain: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}`;
+    }
+  }
+  return Object.keys(out).length ? json(out) : '';
 }
 
 export function preToolHook(db: Db, stdin: string, cfg: Config = loadConfig()): string {

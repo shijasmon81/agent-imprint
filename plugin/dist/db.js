@@ -68,6 +68,12 @@ CREATE TABLE IF NOT EXISTS saver_events (
   detail      TEXT,
   saved_chars INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS remember_offers (
+  id         INTEGER PRIMARY KEY,
+  ts         TEXT NOT NULL,
+  session_id TEXT,
+  text       TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS signals_rule ON signals(rule_id);
 CREATE INDEX IF NOT EXISTS sessions_project ON sessions(project, last_ts);
 `;

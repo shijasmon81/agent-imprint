@@ -85,3 +85,8 @@ test('a bare "no" only counts when an instruction follows it', async () => {
   assert.ok(correctionSentence('no, use fetch not axios'));
   assert.ok(correctionSentence('no, the buttons go on the left'));
 });
+
+test('rule text drops lead-ins like "but" and "also"', () => {
+  assert.equal(ruleFromCorrection('but never use emojis in commit messages')?.text, 'Never use emojis in commit messages');
+  assert.equal(ruleFromCorrection('also, always run the tests first')?.text, 'Always run the tests first');
+});

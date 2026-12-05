@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { ingrainHome } from './paths.js';
 export const DEFAULT_CONFIG = {
     enabled: true,
+    askToRemember: true,
     profile: { packs: [], mode: 'pack+learn' },
     saver: {
         enabled: false,
@@ -33,6 +34,7 @@ export function loadConfig() {
         const raw = JSON.parse(readFileSync(configPath(), 'utf8'));
         return {
             enabled: raw.enabled ?? true,
+            askToRemember: raw.askToRemember ?? DEFAULT_CONFIG.askToRemember,
             saver: { ...DEFAULT_CONFIG.saver, ...(raw.saver ?? {}) },
             profile: { ...DEFAULT_CONFIG.profile, ...(raw.profile ?? {}) },
         };
@@ -54,6 +56,8 @@ export function saveConfig(cfg) {
     const out = {};
     if (cfg.enabled !== DEFAULT_CONFIG.enabled)
         out.enabled = cfg.enabled;
+    if (cfg.askToRemember !== DEFAULT_CONFIG.askToRemember)
+        out.askToRemember = cfg.askToRemember;
     if (Object.keys(saver).length)
         out.saver = saver;
     if (cfg.profile.packs.length)

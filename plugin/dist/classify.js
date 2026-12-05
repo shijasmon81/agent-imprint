@@ -36,7 +36,7 @@ const PREFERENCE_CUES = [
 const TASK_CUES = [
     { re: /\?|^(how|why|what|where|when|which|can you|could you|is it|are there)\b/i, weight: -2, reason: 'is a question' },
     { re: /\b(this|that|these|those|it|here|there)\b/i, weight: -1, reason: 'refers to something in the moment (this/that/it)' },
-    { re: /\b(also|now|again|first|then|yet|still|just)\b/i, weight: -1, reason: 'sequencing words (also/now/then)' },
+    { re: /\b(also|(?<!from )now(?! on)|again|first|then|yet|still|just)\b/i, weight: -1, reason: 'sequencing words (also/now/then)' },
     {
         re: /^(put|add|remove|delete|move|change|fix|update|rename|make|show|create|send|confirm|check|run|open|write|build|try)\b/i,
         weight: -1,

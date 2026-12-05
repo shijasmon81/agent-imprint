@@ -37,10 +37,13 @@ export interface Config {
   enabled: boolean;
   saver: SaverConfig;
   profile: ProfileConfig;
+  /** When a message sounds like a lasting preference, have the agent ask once whether to remember it. */
+  askToRemember: boolean;
 }
 
 export const DEFAULT_CONFIG: Config = {
   enabled: true,
+  askToRemember: true,
   profile: { packs: [], mode: 'pack+learn' },
   saver: {
     enabled: false,
@@ -74,6 +77,7 @@ export function loadConfig(): Config {
     const raw = JSON.parse(readFileSync(configPath(), 'utf8')) as Partial<Config>;
     return {
       enabled: raw.enabled ?? true,
+      askToRemember: raw.askToRemember ?? DEFAULT_CONFIG.askToRemember,
       saver: { ...DEFAULT_CONFIG.saver, ...(raw.saver ?? {}) },
       profile: { ...DEFAULT_CONFIG.profile, ...(raw.profile ?? {}) },
     };
@@ -97,6 +101,7 @@ export function saveConfig(cfg: Config): void {
   );
   const out: Record<string, unknown> = {};
   if (cfg.enabled !== DEFAULT_CONFIG.enabled) out.enabled = cfg.enabled;
+  if (cfg.askToRemember !== DEFAULT_CONFIG.askToRemember) out.askToRemember = cfg.askToRemember;
   if (Object.keys(saver).length) out.saver = saver;
   if (cfg.profile.packs.length) out.profile = { packs: cfg.profile.packs };
   if (cfg.profile.mode !== DEFAULT_CONFIG.profile.mode) out.profile = { ...(out.profile as object), mode: cfg.profile.mode };

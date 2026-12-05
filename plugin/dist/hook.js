@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { loadConfig } from './config.js';
+import { rememberOffer } from './offer.js';
 import { handoffFor, previousSession } from './handoff.js';
 import { postToolUse, preToolUse, resetReads } from './saver.js';
 import { contextTokensFromFile, touchSession } from './session.js';
@@ -56,18 +57,23 @@ export function promptHook(db, stdin, cfg = loadConfig()) {
     const input = parseInput(stdin);
     const ctx = contextTokensFromFile(input.transcript_path);
     const row = touchSession(db, input, ctx);
+    const out = {};
+    const offer = cfg.askToRemember && input.prompt ? rememberOffer(db, input.prompt, input.session_id) : null;
+    if (offer)
+        out.hookSpecificOutput = { hookEventName: 'UserPromptSubmit', additionalContext: offer };
     const s = cfg.saver;
-    if (!s.enabled || !row || !ctx || ctx < s.contextWarnTokens)
-        return '';
-    const nextWarnAt = row.warned_tokens ? row.warned_tokens + s.contextWarnStep : s.contextWarnTokens;
-    if (ctx < nextWarnAt)
-        return '';
-    db.prepare(`UPDATE sessions SET warned_tokens = ? WHERE session_id = ?`).run(ctx, row.session_id);
-    const k = Math.round(ctx / 1000);
-    const tip = s.handoff !== 'off'
-        ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: ingrain will carry a short handoff note into the fresh session.'
-        : 'If you are switching tasks, consider /clear or /compact.';
-    return json({ systemMessage: `ingrain: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}` });
+    if (s.enabled && row && ctx && ctx >= s.contextWarnTokens) {
+        const nextWarnAt = row.warned_tokens ? row.warned_tokens + s.contextWarnStep : s.contextWarnTokens;
+        if (ctx >= nextWarnAt) {
+            db.prepare(`UPDATE sessions SET warned_tokens = ? WHERE session_id = ?`).run(ctx, row.session_id);
+            const k = Math.round(ctx / 1000);
+            const tip = s.handoff !== 'off'
+                ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: ingrain will carry a short handoff note into the fresh session.'
+                : 'If you are switching tasks, consider /clear or /compact.';
+            out.systemMessage = `ingrain: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}`;
+        }
+    }
+    return Object.keys(out).length ? json(out) : '';
 }
 export function preToolHook(db, stdin, cfg = loadConfig()) {
     const out = preToolUse(db, cfg.saver, parseInput(stdin));

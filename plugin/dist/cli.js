@@ -9,7 +9,8 @@ import { DEFAULT_CONFIG, hooksEnabled, loadConfig, saveConfig, setSaverOption } 
 import { openDb } from './db.js';
 import { handoffFor, previousSession } from './handoff.js';
 import { HOOKS } from './hook.js';
-import { claudeHookConfig, installClaudeHooks, installedHooks, pluginStatus, uninstallClaudeHooks } from './install.js';
+import { claudeHookConfig, installClaudeHooks, installedHooks, installStatusLine, pluginStatus, removeStatusLine, uninstallClaudeHooks, } from './install.js';
+import { statusLine } from './statusline.js';
 import { collectStats } from './stats.js';
 import { editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, scan, setRuleKind, setRuleStatus, } from './store.js';
 const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
@@ -22,6 +23,9 @@ Usage:
   ingrain show <id>                Show a rule, why it was classified, and its evidence
   ingrain remember <rule> [--project <path>]
                                    Teach a rule directly; approved at once
+  ingrain ask on|off               Let the agent offer to remember a lasting preference (default on)
+  ingrain statusline install|remove
+                                   Show context size, rules and savings in Claude Code's status bar
   ingrain approve <id...> [--project <path>]
                                    Approve rules (global unless --project)
   ingrain reject <id...>           Reject rules
@@ -120,6 +124,7 @@ async function main() {
             days: { type: 'string' },
             all: { type: 'boolean', default: false },
             full: { type: 'boolean', default: false },
+            force: { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h' },
         },
     });
@@ -406,6 +411,45 @@ async function main() {
             else
                 fail('usage: ingrain debug on|off');
             return console.log(`Debug logging ${rest[0]}: ${join(ingrainHome(), 'debug.log')} (field names and sizes only)`);
+        }
+        case 'statusline': {
+            if (rest[0] === 'install') {
+                try {
+                    const r = installStatusLine(values.force);
+                    console.log(`Status line added to ${r.path}. It shows in new sessions (or after /reload-plugins).`);
+                    if (r.replaced)
+                        console.log(`Replaced your previous status line: ${JSON.stringify(r.replaced)}`);
+                    if (r.backup)
+                        console.log(`Backup of your previous settings: ${r.backup}`);
+                    console.log('Undo: ingrain statusline remove');
+                }
+                catch (err) {
+                    fail(err.message);
+                }
+                return;
+            }
+            if (rest[0] === 'remove') {
+                const r = removeStatusLine();
+                return console.log(r.removed ? `Removed ingrain's status line from ${r.path}.` : 'No ingrain status line was set. Nothing changed.');
+            }
+            // Rendering: called by Claude Code on every refresh. Must never fail or print errors.
+            try {
+                process.stdout.write(statusLine(openDb(), await readStdin(), loadConfig()));
+            }
+            catch {
+                process.stdout.write('ingrain');
+            }
+            return;
+        }
+        case 'ask': {
+            const cfg = loadConfig();
+            if (rest[0] !== 'on' && rest[0] !== 'off') {
+                return console.log(`Ask to remember: ${cfg.askToRemember ? 'ON' : 'OFF'}   (ingrain ask on|off)`);
+            }
+            saveConfig({ ...cfg, askToRemember: rest[0] === 'on' });
+            return console.log(rest[0] === 'on'
+                ? 'When a message sounds like a lasting preference, the agent will ask once whether to remember it.'
+                : 'The agent will no longer offer to remember preferences. /ingrain:remember still works.');
         }
         case 'disable':
         case 'enable': {

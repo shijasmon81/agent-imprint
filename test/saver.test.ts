@@ -278,3 +278,47 @@ test('handoff reads only the start and end of a huge transcript', () => {
   assert.match(note, /latest: fix the slow startup/);
   assert.match(note, /Where it left off: Next: measure it again\./);
 });
+
+test('status line shows context, a /clear hint past the warning, rules and savings', async () => {
+  const { statusLine } = await import('../src/statusline.ts');
+  const { rememberRule } = await import('../src/store.ts');
+  const db = openDb(':memory:');
+  const cfg = on();
+  const t = join(dir, 'status.jsonl');
+  const plain = (s: string) => s.replace(/\x1b\[\d+m/g, '');
+
+  writeFileSync(t, transcript('st', 3, 40_000));
+  assert.equal(plain(statusLine(db, j({ session_id: 'st', transcript_path: t, cwd: '/proj' }), cfg)), 'ingrain · ctx 40k');
+
+  writeFileSync(t, transcript('st', 3, 312_000));
+  rememberRule(db, 'use pnpm for installs');
+  db.prepare(`INSERT INTO saver_events (ts, session_id, kind, saved_chars) VALUES (?, ?, ?, ?)`).run('2026-12-05', 'st', 'trimmed_output', 160_000);
+  assert.equal(
+    plain(statusLine(db, j({ session_id: 'st', transcript_path: t, workspace: { current_dir: '/proj' } }), cfg)),
+    'ingrain · ctx 312k, re-sent every turn · /clear keeps your progress · 1 rule · saved ~40k',
+  );
+  assert.equal(plain(statusLine(db, 'not json', cfg)), 'ingrain', 'bad input still renders');
+});
+
+test('the agent is asked to offer remembering a lasting preference, once, and never for questions', () => {
+  const db = openDb(':memory:');
+  const cfg = on();
+  const ctxOf = (prompt: string, session = 'p1') => {
+    const out = promptHook(db, j({ session_id: session, prompt }), cfg);
+    return out ? (parse(out).hookSpecificOutput?.additionalContext as string | undefined) : undefined;
+  };
+
+  const first = ctxOf('looks good. but never use emojis in commit messages');
+  assert.match(first!, /lasting preference: "Never use emojis in commit messages"/);
+  assert.match(first!, /ingrain remember "Never use emojis in commit messages"/);
+  assert.equal(ctxOf('never use emojis in commit messages!'), undefined, 'asked once per session');
+  assert.equal(ctxOf('why do we never use emojis in commits?'), undefined, 'a question is not a preference');
+  assert.equal(ctxOf('add a login page'), undefined);
+
+  assert.ok(ctxOf('always run the tests before committing'));
+  assert.equal(ctxOf('from now on keep replies short'), undefined, 'at most two offers per session');
+  assert.ok(ctxOf('from now on keep replies short', 'p2'), 'a new session may ask');
+
+  cfg.askToRemember = false;
+  assert.equal(ctxOf('never force push to main', 'p3'), undefined, 'switched off');
+});

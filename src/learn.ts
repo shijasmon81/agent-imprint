@@ -40,7 +40,7 @@ export function ruleFromCorrection(text: string): CandidateRule | null {
   // Strip conversational lead-ins: "no, ...", "actually ...", "wrong. ..."
   for (let prev = ''; prev !== s; ) {
     prev = s;
-    s = s.replace(/^(no|nope|actually|wrong|stop|please)\b[\s,.:!-]*/i, '');
+    s = s.replace(/^(no|nope|actually|wrong|stop|please|but|and|also|so|then|ok|okay|however|well|oh)\b[\s,.:!-]*/i, '');
   }
   s = clean(s.replace(/^don'?t\b/i, 'Do not').replace(/^we\s+(use|prefer)\b/i, '$1'));
   if (s.split(' ').length < 2) return null; // "no." alone carries no rule

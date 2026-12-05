@@ -12,7 +12,7 @@ const isIngrain = (e: HookEntry) => e.hooks?.some((h) => INGRAIN_HOOK.test(h.com
 /** The shell command Claude Code should run for a given ingrain hook. */
 export function hookCommand(event: HookName): string {
   const script = process.argv[1]!;
-  return `"${process.execPath}" --no-warnings "${script}" hook ${event}`;
+  return `node --no-warnings "${script}" hook ${event}`; // node from PATH survives Node upgrades
 }
 
 const entry = (event: HookName, matcher?: string): HookEntry => ({
@@ -138,4 +138,45 @@ export function installedHooks(): { path: string; events: string[]; missingScrip
     }
   }
   return { path, events, missingScripts: [...missing] };
+}
+
+/**
+ * The status line command, pointing at this install's CLI so it works without
+ * ingrain on PATH. Uses `node` from PATH like the plugin's hooks do: the exact
+ * binary path (e.g. Homebrew's versioned Cellar folder) breaks on every Node upgrade.
+ */
+export function statusLineCommand(): string {
+  return `node --no-warnings "${process.argv[1]!}" statusline`;
+}
+
+const isIngrainStatusLine = (v: unknown) =>
+  !!v && typeof v === 'object' && /\bstatusline$/.test(String((v as { command?: unknown }).command ?? ''));
+
+/**
+ * Show ingrain's line in Claude Code's status bar. A status line someone else
+ * set up is never replaced unless `force` is given; a backup is kept either way.
+ */
+export function installStatusLine(force = false): { path: string; backup: string | null; replaced: unknown } {
+  const path = settingsPath();
+  const settings = readSettings(path);
+  const current = settings.statusLine;
+  if (current && !isIngrainStatusLine(current) && !force) {
+    throw new Error(
+      `Your settings already have a status line (${JSON.stringify(current)}). ` +
+        'Keep it, or replace it with: ingrain statusline install --force (a backup is kept).',
+    );
+  }
+  const b = backup(path);
+  writeAtomic(path, { ...settings, statusLine: { type: 'command', command: statusLineCommand(), padding: 0 } });
+  return { path, backup: b, replaced: current && !isIngrainStatusLine(current) ? current : null };
+}
+
+export function removeStatusLine(): { path: string; removed: boolean; backup: string | null } {
+  const path = settingsPath();
+  const settings = readSettings(path);
+  if (!isIngrainStatusLine(settings.statusLine)) return { path, removed: false, backup: null };
+  const b = backup(path);
+  const { statusLine: _, ...rest } = settings;
+  writeAtomic(path, rest);
+  return { path, removed: true, backup: b };
 }

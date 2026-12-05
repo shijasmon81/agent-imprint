@@ -116,3 +116,22 @@ test('data from the imprint name moves to ingrain once, and never overwrites', a
   assert.equal(migrateLegacyHome(legacy, home), false, 'an existing ingrain folder is never overwritten');
   assert.ok(existsSync(legacy));
 });
+
+test('status line: added alongside user settings, never replaces someone else\'s unless forced, removable', async () => {
+  const { installStatusLine, removeStatusLine } = await import('../src/install.ts');
+  const home = claudeHomeWith(JSON.stringify(USER_SETTINGS));
+  installStatusLine();
+  assert.match(read(home).statusLine.command, /statusline$/);
+  assert.equal(read(home).theme, 'dark');
+  installStatusLine(); // reinstalling ours is fine
+  assert.equal(removeStatusLine().removed, true);
+  assert.deepEqual(read(home), USER_SETTINGS);
+
+  const theirs = { type: 'command', command: 'my-status.sh' };
+  const home2 = claudeHomeWith(JSON.stringify({ statusLine: theirs }));
+  assert.throws(() => installStatusLine(), /already have a status line/);
+  assert.deepEqual(read(home2).statusLine, theirs, 'untouched');
+  assert.deepEqual(installStatusLine(true).replaced, theirs);
+  assert.equal(removeStatusLine().removed, true);
+  assert.equal(removeStatusLine().removed, false);
+});
