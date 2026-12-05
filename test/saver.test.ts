@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { formatAudit, parseSession, runAudit } from '../src/audit.ts';
 import { DEFAULT_CONFIG, setSaverOption, type Config } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
-import { buildHandoff } from '../src/handoff.ts';
+import { buildHandoff, readTranscriptEnds } from '../src/handoff.ts';
 import { postToolHook, preToolHook, promptHook, SAVER_GUIDANCE, sessionStartHook, stopHook } from '../src/hook.ts';
 import { isNarrowed, noisyKey } from '../src/learn.ts';
 import { listRules } from '../src/store.ts';
@@ -257,4 +257,24 @@ test('config file stores only overrides, so new defaults reach existing users', 
   saveConfig({ ...cfg, saver: { ...cfg.saver, enabled: true, duplicateReads: 'warn' } });
   assert.deepEqual(JSON.parse(readFileSync(configPath(), 'utf8')), { saver: { enabled: true, duplicateReads: 'warn' } });
   assert.equal(loadConfig().saver.trimOutputChars, DEFAULT_CONFIG.saver.trimOutputChars);
+});
+
+test('handoff reads only the start and end of a huge transcript', () => {
+  const line = (o: unknown) => JSON.stringify(o) + '\n';
+  const t = join(dir, 'huge.jsonl');
+  const filler = line({ type: 'assistant', message: { content: [{ type: 'text', text: 'middle '.repeat(200) }] } });
+  writeFileSync(
+    t,
+    line({ type: 'user', message: { content: 'Original goal: ship the rename' } }) +
+      filler.repeat(2000) + // ~2.8 MB nobody needs
+      line({ type: 'user', message: { content: 'latest: fix the slow startup' } }) +
+      line({ type: 'assistant', message: { content: [{ type: 'text', text: 'Next: measure it again.' }] } }),
+  );
+  const text = readTranscriptEnds(t, 4096, 8192);
+  assert.ok(text.length < 4096 + 8192, 'only the two ends are read');
+  for (const l of text.split('\n').filter(Boolean)) JSON.parse(l); // no line cut in half
+  const note = buildHandoff(text)!;
+  assert.match(note, /Original goal: Original goal: ship the rename/);
+  assert.match(note, /latest: fix the slow startup/);
+  assert.match(note, /Where it left off: Next: measure it again\./);
 });

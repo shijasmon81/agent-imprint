@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import type { Db } from './db.ts';
 import type { SessionRow } from './session.ts';
 
@@ -140,10 +140,38 @@ export function previousSession(
     .get(project, excludeSession ?? '', since, opts.minTokens) as unknown as SessionRow | undefined;
 }
 
+const HEAD_BYTES = 256 * 1024;
+const TAIL_BYTES = 2 * 1024 * 1024;
+
+/**
+ * The note needs the start of a session (its original goal) and the recent end
+ * (latest requests, edits, decisions, failing checks), never the middle. Reading
+ * only those keeps session start fast however long the old transcript grew:
+ * a 250 MB transcript would otherwise take over a second to read and parse.
+ */
+export function readTranscriptEnds(path: string, head = HEAD_BYTES, tail = TAIL_BYTES): string {
+  const fd = openSync(path, 'r');
+  try {
+    const size = fstatSync(fd).size;
+    const read = (start: number, length: number) => {
+      const buf = Buffer.alloc(length);
+      const n = readSync(fd, buf, 0, length, start);
+      return buf.subarray(0, n).toString('utf8');
+    };
+    if (size <= head + tail) return read(0, size);
+    const first = read(0, head);
+    const last = read(size - tail, tail);
+    // Drop the partial line at each cut; JSON lines that are cut in half would not parse anyway.
+    return `${first.slice(0, first.lastIndexOf('\n') + 1)}${last.slice(last.indexOf('\n') + 1)}`;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export function handoffFor(session: SessionRow | undefined): string | null {
   if (!session?.transcript_path) return null;
   try {
-    return buildHandoff(readFileSync(session.transcript_path, 'utf8'));
+    return buildHandoff(readTranscriptEnds(session.transcript_path));
   } catch {
     return null;
   }

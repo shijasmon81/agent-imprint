@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 /**
  * Handoff notes let a developer /clear an expensive session without losing
  * the thread: the next session starts with a ~1k-token summary instead of
@@ -136,11 +136,39 @@ export function previousSession(db, project, excludeSession, opts) {
        ORDER BY last_ts DESC LIMIT 1`)
         .get(project, excludeSession ?? '', since, opts.minTokens);
 }
+const HEAD_BYTES = 256 * 1024;
+const TAIL_BYTES = 2 * 1024 * 1024;
+/**
+ * The note needs the start of a session (its original goal) and the recent end
+ * (latest requests, edits, decisions, failing checks), never the middle. Reading
+ * only those keeps session start fast however long the old transcript grew:
+ * a 250 MB transcript would otherwise take over a second to read and parse.
+ */
+export function readTranscriptEnds(path, head = HEAD_BYTES, tail = TAIL_BYTES) {
+    const fd = openSync(path, 'r');
+    try {
+        const size = fstatSync(fd).size;
+        const read = (start, length) => {
+            const buf = Buffer.alloc(length);
+            const n = readSync(fd, buf, 0, length, start);
+            return buf.subarray(0, n).toString('utf8');
+        };
+        if (size <= head + tail)
+            return read(0, size);
+        const first = read(0, head);
+        const last = read(size - tail, tail);
+        // Drop the partial line at each cut; JSON lines that are cut in half would not parse anyway.
+        return `${first.slice(0, first.lastIndexOf('\n') + 1)}${last.slice(last.indexOf('\n') + 1)}`;
+    }
+    finally {
+        closeSync(fd);
+    }
+}
 export function handoffFor(session) {
     if (!session?.transcript_path)
         return null;
     try {
-        return buildHandoff(readFileSync(session.transcript_path, 'utf8'));
+        return buildHandoff(readTranscriptEnds(session.transcript_path));
     }
     catch {
         return null;
