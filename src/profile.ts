@@ -6,7 +6,7 @@ import { normalizeKey } from './learn.ts';
 
 /**
  * Role packs: a ready-made starting point for a job (software engineer,
- * accountant, ...). A pack's short standards become rules in imprint, and
+ * accountant, ...). A pack's short standards become rules in ingrain, and
  * its procedures ship as skills. Pack rules are defaults, not law: the
  * developer can reject any of them, and learned rules outrank them.
  */
@@ -25,7 +25,7 @@ export const MAX_RULE_CHARS = 140;
 
 /** Built plugin: plugin/packs/<id>.json. Source checkout: packs/<id>/pack.json. */
 export function packsDir(): string {
-  if (process.env.IMPRINT_PACKS_DIR) return process.env.IMPRINT_PACKS_DIR;
+  if (process.env.INGRAIN_PACKS_DIR) return process.env.INGRAIN_PACKS_DIR;
   return join(dirname(fileURLToPath(import.meta.url)), '..', 'packs');
 }
 

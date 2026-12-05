@@ -1,6 +1,6 @@
 {
-  "name": "imprint",
-  "displayName": "imprint",
+  "name": "ingrain",
+  "displayName": "ingrain",
   "version": "1.0.0-beta.1",
   "description": "Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.",
   "author": {
@@ -18,6 +18,6 @@
   "engines": {
     "node": ">=22.13"
   },
-  "homepage": "https://github.com/shijasmon81/agent-imprint",
-  "repository": "https://github.com/shijasmon81/agent-imprint"
+  "homepage": "https://github.com/shijasmon81/ingrain",
+  "repository": "https://github.com/shijasmon81/ingrain"
 }

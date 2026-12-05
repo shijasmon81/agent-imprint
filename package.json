@@ -1,10 +1,10 @@
 {
-  "name": "agent-imprint",
+  "name": "ingrain-agent",
   "version": "1.0.0-beta.1",
   "description": "Your AI agent learns how you work, and stops wasting tokens on its own context. Local-first.",
   "type": "module",
   "bin": {
-    "imprint": "plugin/dist/cli.js"
+    "ingrain": "plugin/dist/cli.js"
   },
   "files": [
     "plugin"
@@ -13,13 +13,13 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "tsc && chmod +x plugin/dist/cli.js plugin/bin/imprint && npm run build:packs --silent",
+    "build": "tsc && chmod +x plugin/dist/cli.js plugin/bin/ingrain && npm run build:packs --silent",
     "validate": "claude plugin validate . && claude plugin validate ./plugin",
     "dev": "node src/cli.ts",
     "test": "node --test --test-reporter=spec 'test/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "build:packs": "node --no-warnings scripts/build-packs.ts",
-    "dev:install": "npm run build --silent && claude plugin marketplace update imprint && claude plugin update imprint@imprint"
+    "dev:install": "npm run build --silent && claude plugin marketplace update ingrain && claude plugin update ingrain@ingrain"
   },
   "author": "Shijasmon H",
   "license": "MIT",
@@ -31,12 +31,12 @@
     "@anthropic-ai/sdk": "^1.17.0",
     "zod": "^4.6.7"
   },
-  "homepage": "https://github.com/shijasmon81/agent-imprint",
+  "homepage": "https://github.com/shijasmon81/ingrain",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shijasmon81/agent-imprint.git"
+    "url": "git+https://github.com/shijasmon81/ingrain.git"
   },
   "bugs": {
-    "url": "https://github.com/shijasmon81/agent-imprint/issues"
+    "url": "https://github.com/shijasmon81/ingrain/issues"
   }
 }

@@ -11,8 +11,8 @@ import { postToolHook, preToolHook, promptHook, SAVER_GUIDANCE, sessionStartHook
 import { isNarrowed, noisyKey } from '../src/learn.ts';
 import { listRules } from '../src/store.ts';
 
-process.env.IMPRINT_HOME = mkdtempSync(join(tmpdir(), 'imprint-home-'));
-const dir = mkdtempSync(join(tmpdir(), 'imprint-saver-'));
+process.env.INGRAIN_HOME = mkdtempSync(join(tmpdir(), 'ingrain-home-'));
+const dir = mkdtempSync(join(tmpdir(), 'ingrain-saver-'));
 const on = (): Config => ({ ...structuredClone(DEFAULT_CONFIG), saver: { ...structuredClone(DEFAULT_CONFIG.saver), enabled: true } });
 const j = (o: object) => JSON.stringify(o);
 const parse = (s: string) => (s ? JSON.parse(s) : null);
@@ -237,7 +237,7 @@ test('config validation', () => {
   assert.throws(() => setSaverOption(c, 'capReadLines', '-5'), /non-negative/);
   assert.throws(() => setSaverOption(c, 'nope', '1'), /unknown/);
   assert.equal(setSaverOption(c, 'trimOutputs', 'off').saver.trimOutputs, false);
-  assert.ok(!existsSync(join(process.env.IMPRINT_HOME!, 'config.json')), 'validation does not write');
+  assert.ok(!existsSync(join(process.env.INGRAIN_HOME!, 'config.json')), 'validation does not write');
 });
 
 test('output Claude Code already saved to a file is not trimmed again, but is still learned from', () => {

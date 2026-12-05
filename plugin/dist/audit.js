@@ -147,7 +147,7 @@ export function formatAudit(a, days, saverOn) {
             out.push(`  ${fmt(o.compounded).padStart(7)}  ${fmt(o.tokens).padStart(5)} tokens x ${String(o.turnsAfter).padStart(3)} turns  ${o.what.slice(0, 70)}`);
         }
     }
-    out.push(`\nToken saver: ${saverOn ? 'ON' : 'OFF (turn on: imprint saver on)'}`);
+    out.push(`\nToken saver: ${saverOn ? 'ON' : 'OFF (turn on: ingrain saver on)'}`);
     if (!a.saver.length)
         out.push('  No savings recorded in this period yet.');
     for (const s of a.saver) {

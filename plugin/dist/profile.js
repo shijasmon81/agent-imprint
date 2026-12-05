@@ -7,8 +7,8 @@ export const MAX_PACK_RULES = 15;
 export const MAX_RULE_CHARS = 140;
 /** Built plugin: plugin/packs/<id>.json. Source checkout: packs/<id>/pack.json. */
 export function packsDir() {
-    if (process.env.IMPRINT_PACKS_DIR)
-        return process.env.IMPRINT_PACKS_DIR;
+    if (process.env.INGRAIN_PACKS_DIR)
+        return process.env.INGRAIN_PACKS_DIR;
     return join(dirname(fileURLToPath(import.meta.url)), '..', 'packs');
 }
 export function validatePack(p, where) {

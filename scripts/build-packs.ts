@@ -2,8 +2,8 @@
  * Builds every role pack in packs/<id>/ into:
  *   plugins/pack-<id>/        a Claude Code plugin (listed in the marketplace)
  *   releases/pack-<id>.zip    the same plugin as an archive to upload in the Claude desktop app
- *   plugin/packs/<id>.json    the catalog `imprint profile` reads
- * and rewrites .claude-plugin/marketplace.json to list imprint plus every pack.
+ *   plugin/packs/<id>.json    the catalog `ingrain profile` reads
+ * and rewrites .claude-plugin/marketplace.json to list ingrain plus every pack.
  *
  * Run: npm run build:packs
  */
@@ -63,11 +63,11 @@ function skillBody(file: string): string {
  * read only when a task needs them.
  */
 function buildAllRoles(packs: Pack[]): void {
-  const out = join(PLUGINS, 'imprint-roles');
+  const out = join(PLUGINS, 'ingrain-roles');
   mkdirSync(join(out, '.claude-plugin'), { recursive: true });
   writeFileSync(join(out, '.claude-plugin', 'plugin.json'), json({
-    name: 'imprint-roles',
-    displayName: 'imprint: all role packs',
+    name: 'ingrain-roles',
+    displayName: 'ingrain: all role packs',
     version: VERSION,
     description: `Standards and step-by-step procedures for ${packs.length} jobs. Pick your role, or several, from the / menu (for example /role-teacher).`,
     author: AUTHOR,
@@ -127,7 +127,7 @@ function buildAllRoles(packs: Pack[]): void {
     ].join('\n'));
   }
 
-  execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'imprint-roles.zip'), '.'], { cwd: out });
+  execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'ingrain-roles.zip'), '.'], { cwd: out });
 }
 
 function build(): void {
@@ -181,18 +181,18 @@ function build(): void {
   buildAllRoles(packs);
 
   writeFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), json({
-    name: 'imprint',
-    description: 'imprint: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
+    name: 'ingrain',
+    description: 'ingrain: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
     owner: AUTHOR,
     plugins: [
       {
-        name: 'imprint',
+        name: 'ingrain',
         source: './plugin',
         description: 'Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.',
       },
       {
-        name: 'imprint-roles',
-        source: './plugins/imprint-roles',
+        name: 'ingrain-roles',
+        source: './plugins/ingrain-roles',
         description: `All ${packs.length} role packs in one plugin: pick your roles from the / menu (for example /role-teacher).`,
         category: 'productivity',
       },
@@ -206,7 +206,7 @@ function build(): void {
   }));
 
   console.log(`Built ${packs.length} pack(s): ${packs.map((p) => p.id).join(', ')}`);
-  console.log(`  Claude desktop uploads: releases/pack-<id>.zip, or releases/imprint-roles.zip for every role`);
+  console.log(`  Claude desktop uploads: releases/pack-<id>.zip, or releases/ingrain-roles.zip for every role`);
   console.log(`  Claude Code plugins:    plugins/pack-<id>/ (listed in the marketplace)`);
 }
 

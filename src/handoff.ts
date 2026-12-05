@@ -105,7 +105,7 @@ export function buildHandoff(transcript: string): string | null {
   if (!prompts.length) return null;
 
   const parts = [
-    'Handoff from your previous session in this project (written by imprint, so you can continue without the old context):',
+    'Handoff from your previous session in this project (written by ingrain, so you can continue without the old context):',
     `- Original goal: ${clip(prompts[0]!, 300)}`,
   ];
   const recent = prompts.slice(1).slice(-3);

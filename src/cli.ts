@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { imprintHome } from './paths.ts';
+import { ingrainHome } from './paths.ts';
 import { getPack, listPacks, syncPacks } from './profile.ts';
 import { formatAudit, runAudit } from './audit.ts';
 import { DEFAULT_CONFIG, hooksEnabled, loadConfig, saveConfig, setSaverOption } from './config.ts';
@@ -16,48 +16,48 @@ import {
 } from './store.ts';
 import type { RuleKind, RuleStatus } from './types.ts';
 
-const HELP = `imprint: learns how you work (in code or any field) from your AI agent sessions
+const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
-  imprint init                     Scan past sessions and show what was learned
-  imprint scan                     Scan agent transcripts for new signals
-  imprint rules [--status S|all] [--kind K|all]
+  ingrain init                     Scan past sessions and show what was learned
+  ingrain scan                     Scan agent transcripts for new signals
+  ingrain rules [--status S|all] [--kind K|all]
                                    List rules (default: candidate preferences + unsure)
-  imprint show <id>                Show a rule, why it was classified, and its evidence
-  imprint approve <id...> [--project <path>]
+  ingrain show <id>                Show a rule, why it was classified, and its evidence
+  ingrain approve <id...> [--project <path>]
                                    Approve rules (global unless --project)
-  imprint reject <id...>           Reject rules
-  imprint edit <id> <text>         Reword a rule
-  imprint mark <id...> preference|task
+  ingrain reject <id...>           Reject rules
+  ingrain edit <id> <text>         Reword a rule
+  ingrain mark <id...> preference|task
                                    Override the classifier (your call is final)
-  imprint classify [--llm] [--all] [--model M]
+  ingrain classify [--llm] [--all] [--model M]
                                    Re-run the offline classifier; with --llm, ask Claude
                                    to review undecided candidates (sends rule text and
                                    short evidence snippets to the Claude API)
-  imprint stats                    Corrections over time, injections, token cost
+  ingrain stats                    Corrections over time, injections, token cost
 
 Role profile (a ready-made starting point for your job):
-  imprint profile list             Available role packs
-  imprint profile set <id...>      Use these packs (replaces the current choice)
-  imprint profile add|remove <id>  Add or remove one pack
-  imprint profile show             Your packs, their rules, and your learned rules
-  imprint profile mode pack|pack+learn|learn
+  ingrain profile list             Available role packs
+  ingrain profile set <id...>      Use these packs (replaces the current choice)
+  ingrain profile add|remove <id>  Add or remove one pack
+  ingrain profile show             Your packs, their rules, and your learned rules
+  ingrain profile mode pack|pack+learn|learn
                                    Which rules reach the agent (default pack+learn)
 
 Token saver (off by default):
-  imprint saver on|off             Turn the token saver on or off
-  imprint saver status             Show saver settings
-  imprint saver set <key> <value>  Change a setting (see: imprint saver status)
-  imprint saver reset              Restore default settings
-  imprint tokens [--days N]        Where your tokens went, and what the saver saved
-  imprint handoff                  Print the handoff note for this project's last session
-  imprint install claude-code [--write]
+  ingrain saver on|off             Turn the token saver on or off
+  ingrain saver status             Show saver settings
+  ingrain saver set <key> <value>  Change a setting (see: ingrain saver status)
+  ingrain saver reset              Restore default settings
+  ingrain tokens [--days N]        Where your tokens went, and what the saver saved
+  ingrain handoff                  Print the handoff note for this project's last session
+  ingrain install claude-code [--write]
                                    Print (or write) the Claude Code hook config
-  imprint uninstall claude-code    Remove imprint's hooks (your other settings are kept)
-  imprint disable | enable         Kill switch: hooks do nothing while disabled
-  imprint doctor                   Check the install and time each hook
-  imprint debug on|off             Log the shape of each hook call (no contents)
-  imprint hook <event>             Hook entry points (called by the agent)
+  ingrain uninstall claude-code    Remove ingrain's hooks (your other settings are kept)
+  ingrain disable | enable         Kill switch: hooks do nothing while disabled
+  ingrain doctor                   Check the install and time each hook
+  ingrain debug on|off             Log the shape of each hook call (no contents)
+  ingrain hook <event>             Hook entry points (called by the agent)
 `;
 
 const STATUSES = ['candidate', 'approved', 'rejected'] as const;
@@ -71,7 +71,7 @@ function ids(args: string[]): number[] {
 }
 
 function fail(msg: string): never {
-  console.error(`imprint: ${msg}`);
+  console.error(`ingrain: ${msg}`);
   process.exit(1);
 }
 
@@ -91,9 +91,9 @@ function hiddenTaskCount(): number {
   return listRules(openDb(), { status: 'candidate', kinds: ['task'] }).length;
 }
 
-/** `imprint debug on` writes the shape of each hook call (field names and sizes, never contents). */
+/** `ingrain debug on` writes the shape of each hook call (field names and sizes, never contents). */
 function debugLog(event: string, stdin: string, out: string): void {
-  const flag = join(imprintHome(), 'debug');
+  const flag = join(ingrainHome(), 'debug');
   if (!existsSync(flag)) return;
   let shape: unknown = 'unparseable';
   try {
@@ -105,7 +105,7 @@ function debugLog(event: string, stdin: string, out: string): void {
         : r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? `string(${v.length})` : typeof v])) : typeof r,
     };
   } catch {}
-  appendFileSync(join(imprintHome(), 'debug.log'), JSON.stringify({ ts: new Date().toISOString(), event, shape, outputChars: out.length }) + '\n');
+  appendFileSync(join(ingrainHome(), 'debug.log'), JSON.stringify({ ts: new Date().toISOString(), event, shape, outputChars: out.length }) + '\n');
 }
 
 async function readStdin(): Promise<string> {
@@ -147,9 +147,9 @@ async function main() {
         console.log('\nCandidate rules (approve the ones that reflect how you work):');
         printRules({ status: 'candidate', kinds: DEFAULT_KINDS });
         const hidden = hiddenTaskCount();
-        if (hidden) console.log(`\n${hidden} one-off task instruction(s) hidden. See them: imprint rules --kind task`);
-        console.log('\nNext: imprint approve <id...>   then   imprint install claude-code');
-        console.log('Unsure about some? imprint classify --llm   (asks Claude to review them)');
+        if (hidden) console.log(`\n${hidden} one-off task instruction(s) hidden. See them: ingrain rules --kind task`);
+        console.log('\nNext: ingrain approve <id...>   then   ingrain install claude-code');
+        console.log('Unsure about some? ingrain classify --llm   (asks Claude to review them)');
       }
       return;
     }
@@ -195,14 +195,14 @@ async function main() {
 
     case 'edit': {
       const [id, ...words] = rest;
-      if (!words.length) fail('usage: imprint edit <id> <text>');
+      if (!words.length) fail('usage: ingrain edit <id> <text>');
       if (!editRuleText(openDb(), ids([id!])[0]!, words.join(' '))) fail(`no rule #${id}`);
       return console.log('Updated.');
     }
 
     case 'mark': {
       const kind = rest.at(-1) as RuleKind;
-      if (kind !== 'preference' && kind !== 'task') fail('usage: imprint mark <id...> preference|task');
+      if (kind !== 'preference' && kind !== 'task') fail('usage: ingrain mark <id...> preference|task');
       const db = openDb();
       const n = ids(rest.slice(0, -1)).filter((id) => setRuleKind(db, id, kind, 'user', 'marked by you')).length;
       return console.log(`Marked ${n} rule(s) as ${kind}.`);
@@ -217,7 +217,7 @@ async function main() {
         // Loaded only here: hooks and every other command need no third-party packages,
         // so the Claude Code plugin works without `npm install`.
         const [{ DEFAULT_MODEL }, { llmReview }] = await Promise.all([import('./llm.ts'), import('./review.ts')]);
-        const model = values.model ?? process.env.IMPRINT_MODEL ?? DEFAULT_MODEL;
+        const model = values.model ?? process.env.INGRAIN_MODEL ?? DEFAULT_MODEL;
         console.log(`Asking ${model} to review candidate rules...`);
         const r = await llmReview(db, { all: values.all, model });
         if (!r.sent) return console.log('Nothing to review: all candidates are already decided (use --all to redo).');
@@ -251,12 +251,12 @@ async function main() {
         cfg = { ...cfg, saver: { ...cfg.saver, enabled: sub === 'on' } };
         saveConfig(cfg);
         console.log(`Token saver ${sub === 'on' ? 'ON' : 'OFF'}.`);
-        if (sub === 'on') console.log('Make sure the hooks are installed: imprint install claude-code --write');
+        if (sub === 'on') console.log('Make sure the hooks are installed: ingrain install claude-code --write');
         return;
       }
       if (sub === 'set') {
         const [, key, value] = rest;
-        if (!key || value === undefined) fail('usage: imprint saver set <key> <value>');
+        if (!key || value === undefined) fail('usage: ingrain saver set <key> <value>');
         try {
           cfg = setSaverOption(cfg, key, value);
         } catch (err) {
@@ -269,7 +269,7 @@ async function main() {
         saveConfig({ ...cfg, saver: { ...DEFAULT_CONFIG.saver, enabled: cfg.saver.enabled } });
         return console.log('Saver settings reset to defaults (on/off state kept).');
       }
-      if (sub !== 'status') fail('usage: imprint saver on|off|status|reset|set <key> <value>');
+      if (sub !== 'status') fail('usage: ingrain saver on|off|status|reset|set <key> <value>');
       console.log(`Token saver: ${cfg.saver.enabled ? 'ON' : 'OFF'}\n`);
       for (const [k, v] of Object.entries(cfg.saver)) {
         if (k === 'enabled') continue;
@@ -292,31 +292,31 @@ async function main() {
           const on = cfg.profile.packs.includes(p.id) ? '*' : ' ';
           console.log(` ${on} ${p.id.padEnd(22)} ${p.description}`);
         }
-        return console.log('\n* = in your profile.   Use: imprint profile set <id...>');
+        return console.log('\n* = in your profile.   Use: ingrain profile set <id...>');
       }
       if (sub === 'set' || sub === 'add' || sub === 'remove') {
         const ids = rest.slice(1);
-        if (!ids.length) fail(`usage: imprint profile ${sub} <pack-id...>`);
+        if (!ids.length) fail(`usage: ingrain profile ${sub} <pack-id...>`);
         const next = sub === 'set' ? [...new Set(ids)]
           : sub === 'add' ? [...new Set([...cfg.profile.packs, ...ids])]
           : cfg.profile.packs.filter((p) => !ids.includes(p));
         const r = syncPacks(db, next);
-        if (r.unknown.length) fail(`unknown pack(s): ${r.unknown.join(', ')}. See: imprint profile list`);
+        if (r.unknown.length) fail(`unknown pack(s): ${r.unknown.join(', ')}. See: ingrain profile list`);
         cfg = { ...cfg, profile: { ...cfg.profile, packs: next } };
         saveConfig(cfg);
         console.log(`Profile: ${next.length ? next.join(', ') : '(none)'}   +${r.added} rule(s), -${r.removed} rule(s)`);
-        if (sub !== 'remove') console.log('New sessions start with these standards. Reject any you disagree with: imprint reject <id>');
+        if (sub !== 'remove') console.log('New sessions start with these standards. Reject any you disagree with: ingrain reject <id>');
         return;
       }
       if (sub === 'mode') {
         const mode = rest[1];
-        if (mode !== 'pack' && mode !== 'pack+learn' && mode !== 'learn') fail('usage: imprint profile mode pack|pack+learn|learn');
+        if (mode !== 'pack' && mode !== 'pack+learn' && mode !== 'learn') fail('usage: ingrain profile mode pack|pack+learn|learn');
         saveConfig({ ...cfg, profile: { ...cfg.profile, mode } });
         return console.log(`Profile mode: ${mode}`);
       }
-      if (sub !== 'show') fail('usage: imprint profile list|set|add|remove|show|mode');
-      console.log(`Packs: ${cfg.profile.packs.length ? cfg.profile.packs.map((id) => getPack(id)?.name ?? id).join(', ') : '(none, see: imprint profile list)'}`);
-      console.log(`Mode:  ${cfg.profile.mode}  (${{ pack: 'only pack standards reach the agent', 'pack+learn': 'pack standards + what imprint learned from you; yours come first', learn: 'only what imprint learned from you' }[cfg.profile.mode]})`);
+      if (sub !== 'show') fail('usage: ingrain profile list|set|add|remove|show|mode');
+      console.log(`Packs: ${cfg.profile.packs.length ? cfg.profile.packs.map((id) => getPack(id)?.name ?? id).join(', ') : '(none, see: ingrain profile list)'}`);
+      console.log(`Mode:  ${cfg.profile.mode}  (${{ pack: 'only pack standards reach the agent', 'pack+learn': 'pack standards + what ingrain learned from you; yours come first', learn: 'only what ingrain learned from you' }[cfg.profile.mode]})`);
       for (const id of cfg.profile.packs) {
         console.log(`\n${getPack(id)?.name ?? id} standards:`);
         printRules({ origin: `pack:${id}` });
@@ -353,32 +353,32 @@ async function main() {
       }
       const { path, backup } = installClaudeHooks();
       console.log(`Hooks written to ${path}${backup ? `\nBackup of your previous settings: ${backup}` : ''}`);
-      console.log('Undo any time: imprint uninstall claude-code   (or pause: imprint disable)');
+      console.log('Undo any time: ingrain uninstall claude-code   (or pause: ingrain disable)');
       return;
     }
 
     case 'uninstall': {
       if (rest[0] !== 'claude-code') fail('supported targets: claude-code');
       const r = uninstallClaudeHooks();
-      if (!r.removed) return console.log(`No imprint hooks found in ${r.path}. Nothing changed.`);
-      console.log(`Removed ${r.removed} imprint hook(s) from ${r.path}. Your other settings are unchanged.`);
+      if (!r.removed) return console.log(`No ingrain hooks found in ${r.path}. Nothing changed.`);
+      console.log(`Removed ${r.removed} ingrain hook(s) from ${r.path}. Your other settings are unchanged.`);
       if (r.backup) console.log(`Backup of the settings before uninstalling: ${r.backup}`);
       return;
     }
 
     case 'debug': {
-      const flag = join(imprintHome(), 'debug');
+      const flag = join(ingrainHome(), 'debug');
       if (rest[0] === 'on') writeFileSync(flag, '');
       else if (rest[0] === 'off') rmSync(flag, { force: true });
-      else fail('usage: imprint debug on|off');
-      return console.log(`Debug logging ${rest[0]}: ${join(imprintHome(), 'debug.log')} (field names and sizes only)`);
+      else fail('usage: ingrain debug on|off');
+      return console.log(`Debug logging ${rest[0]}: ${join(ingrainHome(), 'debug.log')} (field names and sizes only)`);
     }
 
     case 'disable':
     case 'enable': {
       const cfg = loadConfig();
       saveConfig({ ...cfg, enabled: cmd === 'enable' });
-      return console.log(cmd === 'enable' ? 'imprint hooks enabled.' : 'imprint hooks disabled: they now do nothing. Re-enable: imprint enable');
+      return console.log(cmd === 'enable' ? 'ingrain hooks enabled.' : 'ingrain hooks disabled: they now do nothing. Re-enable: ingrain enable');
     }
 
     case 'doctor': {
@@ -389,11 +389,11 @@ async function main() {
       console.log(`Settings:    ${hooks.events.length ? `manual hooks in ${hooks.path}` : 'no manual hooks'}`);
       if (plugin?.enabled && hooks.events.length) {
         console.log('  PROBLEM: installed both as a plugin and as manual hooks, so every hook runs twice.');
-        console.log('           Fix: imprint uninstall claude-code');
+        console.log('           Fix: ingrain uninstall claude-code');
       }
       if (!plugin && !hooks.events.length) console.log('  Not connected to Claude Code. See the README to install the plugin.');
       for (const p of hooks.missingScripts) console.log(`  PROBLEM: hook points to a missing file: ${p}  (reinstall or uninstall)`);
-      console.log(`imprint:     ${hooksEnabled(cfg) ? 'enabled' : 'DISABLED'}${process.env.IMPRINT_DISABLE === '1' ? ' (IMPRINT_DISABLE=1)' : ''}`);
+      console.log(`ingrain:     ${hooksEnabled(cfg) ? 'enabled' : 'DISABLED'}${process.env.INGRAIN_DISABLE === '1' ? ' (INGRAIN_DISABLE=1)' : ''}`);
       console.log(`Token saver: ${cfg.saver.enabled ? 'ON' : 'OFF'}`);
       const db = openDb();
       const sample = JSON.stringify({ session_id: 'doctor', cwd: process.cwd(), source: 'startup', tool_name: 'Read', tool_input: { file_path: 'package.json' }, tool_response: {} });
@@ -424,7 +424,7 @@ async function main() {
         debugLog(rest[0] ?? '', stdin, out);
         if (out) process.stdout.write(out);
       } catch (err) {
-        if (process.env.IMPRINT_DEBUG) console.error(err);
+        if (process.env.INGRAIN_DEBUG) console.error(err);
       }
       return;
     }
