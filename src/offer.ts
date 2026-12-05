@@ -72,6 +72,6 @@ export function roleOffer(db: Db, prompt: string, sessionId: string | undefined,
     `ingrain: this looks like ${pack.name} work. ingrain has a ${pack.name} role with working standards` +
     (procs ? ` and step-by-step procedures (${procs})` : '') +
     '. After handling the request, mention this once in one short line: they can turn it on for every session with ' +
-    `\`ingrain profile add ${pack.id}\`, or for this chat with /ingrain-roles:role-${pack.id}. Do not mention it again.`
+    `\`ingrain profile add ${pack.id}\`, or for this chat with /ingrain-roles:role ${pack.id}. Do not mention it again.`
   );
 }

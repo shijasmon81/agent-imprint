@@ -59,8 +59,8 @@ function skillBody(file: string): string {
 }
 
 /**
- * One plugin with every role. Each role is its own skill (/role-<id>), so the
- * user picks roles from the / menu, or Claude activates one when the work
+ * One plugin with every role, as ONE skill (/ingrain-roles:role <id>), so the
+ * user picks a role by name, or Claude activates one when the work
  * clearly fits. A role's procedures are separate files beside its SKILL.md,
  * read only when a task needs them.
  */
@@ -71,7 +71,7 @@ function buildAllRoles(packs: Pack[]): void {
     name: 'ingrain-roles',
     displayName: 'ingrain: all role packs',
     version: VERSION,
-    description: `Standards and step-by-step procedures for ${packs.length} jobs. Pick your role, or several, from the / menu (for example /role-teacher).`,
+    description: `Standards and step-by-step procedures for ${packs.length} jobs. Pick your role, or several: /ingrain-roles:role teacher.`,
     author: AUTHOR,
     license: 'MIT',
     keywords: ['role-pack', 'roles', 'procedures', 'standards'],
@@ -80,8 +80,7 @@ function buildAllRoles(packs: Pack[]): void {
   cpSync(LOGO, join(out, 'logo.png'));
 
   for (const p of packs) {
-    const name = `role-${p.id}`;
-    const dir = join(out, 'skills', name);
+    const dir = join(out, 'skills', 'role', 'roles', p.id);
     mkdirSync(dir, { recursive: true });
     const procedures: string[] = [];
     for (const s of p.skills ?? []) {
@@ -90,14 +89,7 @@ function buildAllRoles(packs: Pack[]): void {
       writeFileSync(join(dir, `${s}.md`), skillBody(src));
       procedures.push(`- \`${s}.md\`: ${desc}`);
     }
-    // Re-sent on every turn of every session (the skill list), times 19 roles: keep it short.
-    const description = `${p.name} role: standards and procedures for ${p.description.toLowerCase()}.`;
-    writeFileSync(join(dir, 'SKILL.md'), [
-      '---',
-      `name: ${name}`,
-      `description: ${description}`,
-      '---',
-      '',
+    writeFileSync(join(dir, 'ROLE.md'), [
       `# ${p.name} role`,
       '',
       `When this role is activated, confirm in one line ("${p.name} role active."). If memory is available, offer to remember the user's roles for future chats.`,
@@ -110,7 +102,7 @@ function buildAllRoles(packs: Pack[]): void {
       '',
       '## Procedures',
       '',
-      'When a task matches one of these, read the file and follow its steps:',
+      `When a task matches one of these, read the file (in \`roles/${p.id}/\`) and follow its steps:`,
       '',
       ...procedures,
       '',
@@ -129,6 +121,28 @@ function buildAllRoles(packs: Pack[]): void {
       '',
     ].join('\n'));
   }
+
+
+  // One skill for every role: its one-line description is all that is re-sent
+  // on every turn (19 separate role skills cost ~600 tokens per turn). The
+  // chosen role's standards and procedures are read only when it is used.
+  const index = packs.map((p) => `- \`${p.id}\`: ${p.name}, ${p.description.toLowerCase()}`);
+  writeFileSync(join(out, 'skills', 'role', 'SKILL.md'), [
+    '---',
+    'name: role',
+    `description: Work standards and step-by-step procedures for ${packs.length} jobs (${packs.map((p) => p.id).join(', ')}). Use when the user names their job or picks a role.`,
+    '---',
+    '',
+    'The role or roles to activate: $ARGUMENTS',
+    '',
+    'If none was given, ask in one short question which of these the user works as (they may pick several):',
+    '',
+    ...index,
+    '',
+    'For each chosen role, read `roles/<id>/ROLE.md` (beside this file) and follow it for the rest of the conversation. ' +
+      'It holds the standards, a list of step-by-step procedures in the same folder, and how to learn the user\'s preferences.',
+    '',
+  ].join('\n'));
 
   execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'ingrain-roles.zip'), '.'], { cwd: out });
 }
@@ -203,7 +217,7 @@ function build(): void {
       {
         name: 'ingrain-roles',
         source: './plugins/ingrain-roles',
-        description: `All ${packs.length} role packs in one plugin: pick your roles from the / menu (for example /role-teacher).`,
+        description: `All ${packs.length} role packs in one plugin: pick your roles with /ingrain-roles:role (for example /ingrain-roles:role teacher).`,
         category: 'productivity',
       },
       ...packs.map((p) => ({

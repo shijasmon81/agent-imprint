@@ -90,9 +90,10 @@ Install a pack's procedures as a plugin too: `claude plugin install pack-softwar
 
 **In the Claude desktop app or claude.ai** (any role, no terminal needed): go to *Plugins → Add → Upload a plugin*
 and upload from the [`releases/`](releases/) folder:
-- `ingrain-roles.zip`: **every role in one plugin.** Type `/` in a chat and pick your role (`/role-teacher`,
-  `/role-accountant`, ...), or several. Claude also activates a role when the work clearly fits. A role's procedures
-  are read only when a task needs them. With memory on, Claude can remember your roles across chats, and when you
+- `ingrain-roles.zip`: **every role in one plugin.** Pick your role in a chat with `/ingrain-roles:role teacher`
+  (or several: `/ingrain-roles:role teacher, researcher`), or just say what you do. Claude also activates a role when
+  the work clearly fits. Only the chosen role's standards are read, and its procedures only when a task needs them,
+  so 19 roles cost about 100 tokens per turn, not 600. With memory on, Claude can remember your roles across chats, and when you
   correct it in a way that looks like a lasting preference, it asks whether to remember it (saved only if you agree).
   Want a fixed role per workspace? Put "My role: teacher" in a Claude Project's instructions.
 - or `pack-<id>.zip` for a single role. The standards and procedures become skills Claude uses in your chats.

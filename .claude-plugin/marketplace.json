@@ -13,7 +13,7 @@
     {
       "name": "ingrain-roles",
       "source": "./plugins/ingrain-roles",
-      "description": "All 19 role packs in one plugin: pick your roles from the / menu (for example /role-teacher).",
+      "description": "All 19 role packs in one plugin: pick your roles with /ingrain-roles:role (for example /ingrain-roles:role teacher).",
       "category": "productivity"
     },
     {
