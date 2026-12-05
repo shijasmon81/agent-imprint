@@ -27,7 +27,8 @@ observe → learn rule → you approve → inject → measure
 **Claude Code (plugin):** in a session, run
 
 ```
-/plugin install wont --marketplace shijasmon81/wont
+/plugin marketplace add shijasmon81/wont
+/plugin install wont@wont
 ```
 
 or from a terminal:

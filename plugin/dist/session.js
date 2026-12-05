@@ -49,7 +49,7 @@ export function touchSession(db, s, ctx) {
         return undefined;
     db.prepare(`INSERT INTO sessions (session_id, project, transcript_path, context_tokens, last_ts) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(session_id) DO UPDATE SET
-       project = COALESCE(excluded.project, project),
+       project = COALESCE(project, excluded.project), -- the folder the session started in; later hooks run wherever the shell moved
        transcript_path = COALESCE(excluded.transcript_path, transcript_path),
        context_tokens = CASE WHEN excluded.context_tokens > 0 THEN excluded.context_tokens ELSE context_tokens END,
        last_ts = excluded.last_ts`).run(s.session_id, s.cwd ?? null, s.transcript_path ?? null, ctx ?? 0, new Date().toISOString());

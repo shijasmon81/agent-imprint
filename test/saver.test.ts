@@ -322,3 +322,13 @@ test('the agent is asked to offer remembering a lasting preference, once, and ne
   cfg.askToRemember = false;
   assert.equal(ctxOf('never force push to main', 'p3'), undefined, 'switched off');
 });
+
+test('a session keeps the project it started in, wherever the shell moves later', async () => {
+  const { touchSession } = await import('../src/session.ts');
+  const db = openDb(':memory:');
+  touchSession(db, { session_id: 'mv', cwd: '/work/app' }, null);
+  touchSession(db, { session_id: 'mv', cwd: '/tmp/scratch' }, 1000);
+  const row = touchSession(db, { session_id: 'mv', cwd: '/work' }, 2000)!;
+  assert.equal(row.project, '/work/app');
+  assert.equal(row.context_tokens, 2000);
+});
