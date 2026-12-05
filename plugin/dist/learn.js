@@ -34,6 +34,26 @@ export function ruleFromCorrection(text) {
     const ruleText = capitalize(s).slice(0, MAX_RULE_LEN);
     return { key: normalizeKey(ruleText), text: ruleText };
 }
+const STOPWORDS = new Set(('a an the to of and or for in on at it its is be are was this that these those with we i you me my our your ' +
+    'can do does dont please just also now then so but not no yes ok okay need want make some all any as by from ' +
+    'will would should could have has had get let us here there them they').split(' '));
+/** Content words of a rule or instruction, lightly stemmed, for matching paraphrases. */
+export function contentTokens(text) {
+    const words = normalizeKey(text).split(/[\s/._+-]+/);
+    return new Set(words.filter((w) => w.length > 2 && !STOPWORDS.has(w)).map((w) => w.replace(/ies$/, 'y').replace(/(ing|ed|s)$/, '') || w));
+}
+/**
+ * Whether two instructions say the same thing in different words:
+ * at least two shared content words and a Jaccard overlap of 0.6 or more.
+ * "Do not add comments to the code" ~ "don't add code comments".
+ */
+export function similar(a, b) {
+    let shared = 0;
+    for (const w of a)
+        if (b.has(w))
+            shared++;
+    return shared >= 2 && shared / (a.size + b.size - shared) >= 0.6;
+}
 /** First two tokens of a shell command, e.g. "npm install" or "git push". */
 export function commandPrefix(command) {
     const tokens = command.trim().split(/\s+/).filter((t) => !/^[A-Z_]+=/.test(t));
@@ -66,6 +86,7 @@ export function isNarrowed(command) {
 export function ruleFromSignal(s) {
     switch (s.kind) {
         case 'correction':
+        case 'instruction':
             return ruleFromCorrection(s.text);
         case 'rejection': {
             if (!s.text.startsWith('Bash: '))

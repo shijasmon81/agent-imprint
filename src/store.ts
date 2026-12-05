@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { listTranscripts, parseTranscript } from './adapters/claude-code.ts';
 import { classifyHeuristic } from './classify.ts';
 import { transaction, type Db } from './db.ts';
-import { ruleFromSignal } from './learn.ts';
+import { contentTokens, ruleFromSignal, similar } from './learn.ts';
 import type { KindSource, Rule, RuleKind, RuleStatus, Signal } from './types.ts';
 
 export interface ScanResult {
@@ -11,7 +11,18 @@ export interface ScanResult {
   newRules: number;
 }
 
-/** Ingest signals into the store and attach each to a candidate rule. */
+/** Signal kinds whose rules are worded by people, so paraphrases should merge. */
+const WORDED = new Set(['correction', 'instruction']);
+
+/**
+ * Ingest signals into the store and attach each to a candidate rule.
+ *
+ * - Exact key: same rule.
+ * - Correction or instruction worded differently but meaning the same: joins
+ *   that rule as more evidence instead of starting a near-duplicate.
+ * - Plain instruction: becomes a rule only when a similar instruction shows up
+ *   in a different session; until then it waits, unlinked.
+ */
 export function ingest(db: Db, signals: Signal[]): Omit<ScanResult, 'files'> {
   const now = new Date().toISOString();
   const insertSignal = db.prepare(
@@ -25,9 +36,31 @@ export function ingest(db: Db, signals: Signal[]): Omit<ScanResult, 'files'> {
   const linkRule = db.prepare(`UPDATE signals SET rule_id = ? WHERE id = ?`);
   const touchRule = db.prepare(`UPDATE rules SET updated_at = ? WHERE id = ?`);
 
+  // Learned rules worded by people, to match paraphrases against.
+  const worded = (
+    db.prepare(`SELECT id, text FROM rules WHERE origin = 'learned'`).all() as { id: number; text: string }[]
+  ).map((r) => ({ id: r.id, tokens: contentTokens(r.text) }));
+  // Instructions seen once, waiting for a repeat in another session.
+  const waiting = (
+    db.prepare(`SELECT id, session_id AS sessionId, text FROM signals WHERE kind = 'instruction' AND rule_id IS NULL`)
+      .all() as { id: number; sessionId: string; text: string }[]
+  ).map((w) => ({ ...w, tokens: contentTokens(w.text) }));
+
   let newSignals = 0;
   let newRules = 0;
   const touched = new Set<number>();
+  const link = (rule: number, signal: number) => {
+    linkRule.run(rule, signal);
+    touchRule.run(now, rule);
+    touched.add(rule);
+  };
+  const createRule = (key: string, text: string): number => {
+    if (insertRule.run(key, text, now, now).changes > 0) newRules++;
+    const { id } = ruleId.get(key) as { id: number };
+    worded.push({ id, tokens: contentTokens(text) });
+    return id;
+  };
+
   transaction(db, () => {
     for (const s of signals) {
       const res = insertSignal.run(
@@ -35,18 +68,67 @@ export function ingest(db: Db, signals: Signal[]): Omit<ScanResult, 'files'> {
       );
       if (res.changes === 0) continue; // already seen
       newSignals++;
+      const signalId = Number(res.lastInsertRowid);
       const cand = ruleFromSignal(s);
       if (!cand) continue;
-      if (insertRule.run(cand.key, cand.text, now, now).changes > 0) newRules++;
-      const { id } = ruleId.get(cand.key) as { id: number };
-      linkRule.run(id, Number(res.lastInsertRowid));
-      touchRule.run(now, id);
-      touched.add(id);
+
+      const exact = ruleId.get(cand.key) as { id: number } | undefined;
+      if (exact) {
+        link(exact.id, signalId);
+        continue;
+      }
+      if (!WORDED.has(s.kind)) {
+        link(createRule(cand.key, cand.text), signalId);
+        continue;
+      }
+      const tokens = contentTokens(cand.text);
+      const match = worded.find((r) => similar(r.tokens, tokens));
+      if (match) {
+        link(match.id, signalId);
+        continue;
+      }
+      if (s.kind === 'correction') {
+        link(createRule(cand.key, cand.text), signalId);
+        continue;
+      }
+      // A plain instruction: a rule only if it repeats one from another session.
+      const repeats = waiting.filter((w) => w.sessionId !== s.sessionId && similar(w.tokens, tokens));
+      if (!repeats.length) {
+        waiting.push({ id: signalId, sessionId: s.sessionId, text: cand.text, tokens });
+        continue;
+      }
+      const id = createRule(cand.key, cand.text);
+      link(id, signalId);
+      for (const w of repeats) {
+        link(id, w.id);
+        waiting.splice(waiting.indexOf(w), 1);
+      }
     }
     // New evidence can change a verdict (repetition is the strongest signal).
     reclassify(db, [...touched]);
   });
   return { newSignals, newRules };
+}
+
+/**
+ * Forget what was learned automatically and not yet decided, so the next scan
+ * re-reads every transcript with the current detection. Approved and rejected
+ * rules, and kinds set by the developer or the LLM, are kept.
+ */
+export function resetLearning(db: Db): number {
+  const undecided = `SELECT id FROM rules WHERE status = 'candidate' AND origin = 'learned' AND kind_source = 'heuristic'`;
+  let removed = 0;
+  transaction(db, () => {
+    db.prepare(
+      `DELETE FROM signals WHERE kind IN ('correction', 'instruction') AND (rule_id IS NULL OR rule_id IN (${undecided}))`,
+    ).run();
+    removed = Number(
+      db.prepare(`DELETE FROM rules WHERE id IN (${undecided}) AND id NOT IN (SELECT rule_id FROM signals WHERE rule_id IS NOT NULL)`)
+        .run().changes,
+    );
+    db.prepare(`DELETE FROM scan_state`).run();
+  });
+  return removed;
 }
 
 /**

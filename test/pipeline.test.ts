@@ -48,7 +48,7 @@ test('parses corrections, rejections and user-modified edits', () => {
 
 test('first prompt of a session is never a correction', () => {
   const t = line({ type: 'user', uuid: 'u', message: { content: "don't use semicolons in this repo" } });
-  assert.equal(parseTranscript(t).length, 0);
+  assert.equal(parseTranscript(t).filter((s) => s.kind === 'correction').length, 0);
 });
 
 test('end to end: scan -> approve -> inject -> stats', () => {
@@ -111,4 +111,34 @@ test('installing hooks keeps user hooks and replaces old ingrain ones', () => {
   );
   assert.equal(merged.model, 'x');
   assert.deepEqual(merged.hooks!.Stop!.map((e) => e.hooks[0]!.command), ['say done', 'node new/cli.js hook stop']);
+});
+
+test('a plain instruction becomes a rule only when another session repeats it', async () => {
+  const { resetLearning } = await import('../src/store.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'ingrain-rep-'));
+  const session = (id: string, prompts: string[]) => {
+    const f = join(dir, `${id}.jsonl`);
+    writeFileSync(f, prompts.map((p, i) => JSON.stringify({ ...base, sessionId: id, type: 'user', uuid: `${id}-${i}`, message: { content: p } })).join('\n'));
+    return f;
+  };
+  const db = openDb(':memory:');
+  const a = session('a', ['keep the summary short', 'keep the summary short']);
+  scan(db, [a]);
+  assert.equal(listRules(db).length, 0, 'said twice in one session: not yet a habit');
+
+  const b = session('b', ['keep summaries short']);
+  const r = scan(db, [b]);
+  assert.equal(r.newRules, 1);
+  const [rule] = listRules(db);
+  assert.equal(rule!.text, 'Keep summaries short');
+  assert.equal(rule!.evidence, 3, 'the earlier mentions count as evidence too');
+
+  const c = session('c', ['Keep the summary short.']);
+  scan(db, [c]);
+  assert.equal(listRules(db).length, 1, 'a paraphrase joins the same rule');
+  assert.equal(listRules(db)[0]!.evidence, 4);
+
+  setRuleStatus(db, [rule!.id], 'approved');
+  resetLearning(db);
+  assert.equal(listRules(db).length, 1, 'approved rules survive a full rescan');
 });

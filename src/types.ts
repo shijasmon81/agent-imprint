@@ -3,7 +3,8 @@ export type SignalKind =
   | 'correction' // the developer told the agent it got something wrong
   | 'rejection' // the developer blocked a tool call
   | 'user_modified_edit' // the developer changed an agent edit before accepting it
-  | 'noisy_output'; // a command flooded the agent's context (token saver)
+  | 'noisy_output' // a command flooded the agent's context (token saver)
+  | 'instruction'; // a short plain instruction; a rule only once repeated in another session
 
 /** One piece of evidence extracted from an agent transcript. */
 export interface Signal {

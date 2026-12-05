@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { isCorrection } from '../detect.ts';
+import { correctionSentence, instructionSentence } from '../detect.ts';
 import { claudeHome } from '../paths.ts';
 import type { Signal } from '../types.ts';
 
@@ -82,14 +82,20 @@ export function parseTranscript(content: string): Signal[] {
           : '';
 
     // A correction only makes sense after the agent has done something.
-    if (text && sawAssistant && isCorrection(text)) {
+    const correction = text && sawAssistant ? correctionSentence(text) : null;
+    if (correction) {
       signals.push({
         ...base,
         externalId: e.uuid,
         kind: 'correction',
-        text: text.trim(),
+        text: correction,
         context: lastAssistantText.slice(0, 500),
       });
+    } else {
+      const instruction = text ? instructionSentence(text) : null;
+      if (instruction) {
+        signals.push({ ...base, externalId: `${e.uuid}:instruction`, kind: 'instruction', text: instruction });
+      }
     }
 
     if (Array.isArray(c)) {

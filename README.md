@@ -105,7 +105,7 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 
 | Command | What it does |
 |---|---|
-| `init` / `scan` | Ingest agent transcripts (incremental) |
+| `init` / `scan [--full]` | Ingest agent transcripts (incremental; `--full` re-reads all with the current detection) |
 | `rules [--status candidate\|approved\|rejected\|all]` | List rules with evidence counts |
 | `show <id>` | Rule plus the signals behind it |
 | `approve <id...> [--project <path>]` | Approve globally or for one project |

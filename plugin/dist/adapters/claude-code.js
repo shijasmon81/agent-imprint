@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { isCorrection } from '../detect.js';
+import { correctionSentence, instructionSentence } from '../detect.js';
 import { claudeHome } from '../paths.js';
 export const SOURCE = 'claude-code';
 const REJECTION_MARKER = "The user doesn't want to proceed with this tool use";
@@ -80,14 +80,21 @@ export function parseTranscript(content) {
                 ? c.filter((b) => b.type === 'text').map((b) => b.text).join('\n')
                 : '';
         // A correction only makes sense after the agent has done something.
-        if (text && sawAssistant && isCorrection(text)) {
+        const correction = text && sawAssistant ? correctionSentence(text) : null;
+        if (correction) {
             signals.push({
                 ...base,
                 externalId: e.uuid,
                 kind: 'correction',
-                text: text.trim(),
+                text: correction,
                 context: lastAssistantText.slice(0, 500),
             });
+        }
+        else {
+            const instruction = text ? instructionSentence(text) : null;
+            if (instruction) {
+                signals.push({ ...base, externalId: `${e.uuid}:instruction`, kind: 'instruction', text: instruction });
+            }
         }
         if (Array.isArray(c)) {
             for (const b of c) {

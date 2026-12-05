@@ -11,12 +11,12 @@ import { handoffFor, previousSession } from './handoff.js';
 import { HOOKS } from './hook.js';
 import { claudeHookConfig, installClaudeHooks, installedHooks, pluginStatus, uninstallClaudeHooks } from './install.js';
 import { collectStats } from './stats.js';
-import { editRuleText, evidenceFor, getRule, listRules, reclassify, scan, setRuleKind, setRuleStatus, } from './store.js';
+import { editRuleText, evidenceFor, getRule, listRules, reclassify, resetLearning, scan, setRuleKind, setRuleStatus, } from './store.js';
 const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
   ingrain init                     Scan past sessions and show what was learned
-  ingrain scan                     Scan agent transcripts for new signals
+  ingrain scan [--full]            Scan agent transcripts for new signals (--full: re-read all with current detection)
   ingrain rules [--status S|all] [--kind K|all]
                                    List rules (default: candidate preferences + unsure)
   ingrain show <id>                Show a rule, why it was classified, and its evidence
@@ -117,6 +117,7 @@ async function main() {
             llm: { type: 'boolean', default: false },
             days: { type: 'string' },
             all: { type: 'boolean', default: false },
+            full: { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h' },
         },
     });
@@ -132,6 +133,10 @@ async function main() {
             const db = openDb();
             if (cmd === 'init')
                 reclassify(db); // picks up classifier changes for existing data
+            if (values.full) {
+                const n = resetLearning(db);
+                console.log(`Re-reading every transcript (${n} undecided candidate rule(s) cleared; approved and rejected rules kept).`);
+            }
             const r = scan(db);
             console.log(`Scanned ${r.files} transcript(s): ${r.newSignals} new signal(s), ${r.newRules} new candidate rule(s).`);
             if (cmd === 'init') {
