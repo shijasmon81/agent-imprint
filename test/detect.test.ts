@@ -90,3 +90,12 @@ test('rule text drops lead-ins like "but" and "also"', () => {
   assert.equal(ruleFromCorrection('but never use emojis in commit messages')?.text, 'Never use emojis in commit messages');
   assert.equal(ruleFromCorrection('also, always run the tests first')?.text, 'Always run the tests first');
 });
+
+test('opposite instructions never match, paraphrases with the same polarity do', async () => {
+  const { contentTokens, similar } = await import('../src/learn.ts');
+  const t = (s: string) => contentTokens(s);
+  assert.ok(!similar(t('Do not add comments to the code'), t('Add comments to the code')));
+  assert.ok(!similar(t('never use emojis in commits'), t('use emojis in commits')));
+  assert.ok(similar(t('Do not force push to main'), t('never do a force push to main')));
+  assert.ok(similar(t('always run the tests'), t('run the tests')));
+});

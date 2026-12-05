@@ -1,6 +1,6 @@
 ---
 name: role-accountant
-description: Accountant role: working standards and step-by-step procedures for bookkeeping, reconciliations, closing and reporting. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Accountant role: standards and procedures for bookkeeping, reconciliations, closing and reporting.
 ---
 
 # Accountant role

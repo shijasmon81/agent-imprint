@@ -1,6 +1,6 @@
 ---
 name: role-marketing-manager
-description: Marketing Manager role: working standards and step-by-step procedures for campaigns, content and performance measurement. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Marketing Manager role: standards and procedures for campaigns, content and performance measurement.
 ---
 
 # Marketing Manager role

@@ -1,6 +1,6 @@
 ---
 name: role-engineering-manager
-description: Engineering Manager role: working standards and step-by-step procedures for running a team: updates, decisions, feedback and incidents. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Engineering Manager role: standards and procedures for running a team: updates, decisions, feedback and incidents.
 ---
 
 # Engineering Manager role

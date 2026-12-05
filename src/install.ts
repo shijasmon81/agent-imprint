@@ -11,8 +11,18 @@ const isIngrain = (e: HookEntry) => e.hooks?.some((h) => INGRAIN_HOOK.test(h.com
 
 /** The shell command Claude Code should run for a given ingrain hook. */
 export function hookCommand(event: HookName): string {
-  const script = process.argv[1]!;
-  return `node --no-warnings "${script}" hook ${event}`; // node from PATH survives Node upgrades
+  return `"${stableNode()}" --no-warnings "${process.argv[1]!}" hook ${event}`;
+}
+
+/**
+ * The Node binary to write into settings. An absolute path works even where
+ * Claude Code's PATH has no node (the desktop app starts without a login
+ * shell). Homebrew's versioned path (.../Cellar/node/25.2.1/bin/node) breaks
+ * on the next upgrade, so its stable link (<prefix>/bin/node) is used instead.
+ */
+export function stableNode(execPath = process.execPath): string {
+  const m = /^(.*)\/Cellar\/node(?:@[\d.]+)?\/[^/]+\/bin\/node$/.exec(execPath);
+  return m && existsSync(`${m[1]}/bin/node`) ? `${m[1]}/bin/node` : execPath;
 }
 
 const entry = (event: HookName, matcher?: string): HookEntry => ({
@@ -140,17 +150,18 @@ export function installedHooks(): { path: string; events: string[]; missingScrip
   return { path, events, missingScripts: [...missing] };
 }
 
-/**
- * The status line command, pointing at this install's CLI so it works without
- * ingrain on PATH. Uses `node` from PATH like the plugin's hooks do: the exact
- * binary path (e.g. Homebrew's versioned Cellar folder) breaks on every Node upgrade.
- */
+/** The status line command, pointing at this install's CLI so it works without ingrain on PATH. */
 export function statusLineCommand(): string {
-  return `node --no-warnings "${process.argv[1]!}" statusline`;
+  return `"${stableNode()}" --no-warnings "${process.argv[1]!}" statusline`;
 }
 
-const isIngrainStatusLine = (v: unknown) =>
-  !!v && typeof v === 'object' && /\bstatusline$/.test(String((v as { command?: unknown }).command ?? ''));
+/** Only ingrain's own command: `"<node>" --no-warnings "<.../ingrain or .../cli.js>" statusline`. */
+const INGRAIN_STATUS_LINE = /--no-warnings "[^"]*(?:\/ingrain|\/cli\.js)" statusline$/;
+const isIngrainStatusLine = (v: unknown) => {
+  if (!v || typeof v !== 'object') return false;
+  const command = String((v as { command?: unknown }).command ?? '');
+  return command === statusLineCommand() || INGRAIN_STATUS_LINE.test(command);
+};
 
 /**
  * Show ingrain's line in Claude Code's status bar. A status line someone else

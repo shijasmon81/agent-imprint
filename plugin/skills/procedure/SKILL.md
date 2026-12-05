@@ -1,6 +1,6 @@
 ---
 name: procedure
-description: Save the user's own step-by-step procedure (for example how their project releases or how they write a weekly report) so every new session follows it. Use when the user asks to save, add or change a procedure, workflow or checklist of their own.
+description: Save the user's own step-by-step procedure (e.g. how they release) so new sessions follow it. Use when they ask to save one.
 ---
 
 The procedure to save: $ARGUMENTS
@@ -12,7 +12,7 @@ The procedure to save: $ARGUMENTS
 5. Once confirmed, save it with the Bash tool:
 
    ```
-   ingrain procedure add <name> --description "<description>" <<'STEPS'
+   ingrain procedure add <name> --description '<description>' <<'STEPS'
    <the numbered steps>
    STEPS
    ```

@@ -1,6 +1,6 @@
 ---
 name: role-ux-designer
-description: UX Designer role: working standards and step-by-step procedures for user research, flows and usable interfaces. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: UX Designer role: standards and procedures for user research, flows and usable interfaces.
 ---
 
 # UX Designer role

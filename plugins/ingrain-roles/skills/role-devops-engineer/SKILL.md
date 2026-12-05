@@ -1,6 +1,6 @@
 ---
 name: role-devops-engineer
-description: DevOps Engineer role: working standards and step-by-step procedures for infrastructure, deployments and reliability. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: DevOps Engineer role: standards and procedures for infrastructure, deployments and reliability.
 ---
 
 # DevOps Engineer role

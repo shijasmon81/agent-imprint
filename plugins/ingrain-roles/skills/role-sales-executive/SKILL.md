@@ -1,6 +1,6 @@
 ---
 name: role-sales-executive
-description: Sales Executive role: working standards and step-by-step procedures for prospecting, discovery calls and deals. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Sales Executive role: standards and procedures for prospecting, discovery calls and deals.
 ---
 
 # Sales Executive role

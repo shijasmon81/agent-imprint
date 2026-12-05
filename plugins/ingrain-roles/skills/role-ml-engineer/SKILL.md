@@ -1,6 +1,6 @@
 ---
 name: role-ml-engineer
-description: ML Engineer role: working standards and step-by-step procedures for training, deploying and monitoring machine learning models. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: ML Engineer role: standards and procedures for training, deploying and monitoring machine learning models.
 ---
 
 # ML Engineer role

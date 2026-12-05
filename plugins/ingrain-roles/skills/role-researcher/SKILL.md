@@ -1,6 +1,6 @@
 ---
 name: role-researcher
-description: Researcher role: working standards and step-by-step procedures for literature reviews, methods and academic writing. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Researcher role: standards and procedures for literature reviews, methods and academic writing.
 ---
 
 # Researcher role

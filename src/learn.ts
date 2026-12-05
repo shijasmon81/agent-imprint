@@ -55,23 +55,41 @@ const STOPWORDS = new Set(
     'will would should could have has had get let us here there them they').split(' '),
 );
 
-/** Content words of a rule or instruction, lightly stemmed, for matching paraphrases. */
+/** Marks a negated instruction in a token set; never a real word. */
+const NEGATED = '!not';
+const NEGATION = /\b(not|no|never|dont|don'?t|do not|avoid|stop|without)\b/i;
+const NEGATION_WORDS = new Set(['not', 'no', 'never', 'dont', 'avoid', 'stop', 'without', 'always']);
+
+/**
+ * Content words of a rule or instruction, lightly stemmed, for matching
+ * paraphrases. Negation is kept as a marker rather than a word, so
+ * "do not add comments" and "never add comments" match each other but not
+ * "add comments".
+ */
 export function contentTokens(text: string): Set<string> {
   const words = normalizeKey(text).split(/[\s/._+-]+/);
-  return new Set(
-    words.filter((w) => w.length > 2 && !STOPWORDS.has(w)).map((w) => w.replace(/ies$/, 'y').replace(/(ing|ed|s)$/, '') || w),
+  const out = new Set(
+    words
+      .filter((w) => w.length > 2 && !STOPWORDS.has(w) && !NEGATION_WORDS.has(w))
+      .map((w) => w.replace(/ies$/, 'y').replace(/(ing|ed|s)$/, '') || w),
   );
+  if (NEGATION.test(text)) out.add(NEGATED);
+  return out;
 }
 
 /**
- * Whether two instructions say the same thing in different words:
- * at least two shared content words and a Jaccard overlap of 0.6 or more.
- * "Do not add comments to the code" ~ "don't add code comments".
+ * Whether two instructions say the same thing in different words: the same
+ * polarity (both "do" or both "do not"), at least two shared content words,
+ * and a Jaccard overlap of 0.6 or more.
+ * "Do not add comments to the code" ~ "don't add code comments", but never ~ "add comments".
  */
 export function similar(a: Set<string>, b: Set<string>): boolean {
+  if (a.has(NEGATED) !== b.has(NEGATED)) return false;
   let shared = 0;
-  for (const w of a) if (b.has(w)) shared++;
-  return shared >= 2 && shared / (a.size + b.size - shared) >= 0.6;
+  let size = 0;
+  for (const w of a) if (w !== NEGATED) { size++; if (b.has(w)) shared++; }
+  for (const w of b) if (w !== NEGATED) size++;
+  return shared >= 2 && shared / (size - shared) >= 0.6;
 }
 
 /** First two tokens of a shell command, e.g. "npm install" or "git push". */

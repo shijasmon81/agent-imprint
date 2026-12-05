@@ -1,6 +1,6 @@
 ---
 name: role-product-manager
-description: Product Manager role: working standards and step-by-step procedures for discovery, specs and prioritization. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Product Manager role: standards and procedures for discovery, specs and prioritization.
 ---
 
 # Product Manager role

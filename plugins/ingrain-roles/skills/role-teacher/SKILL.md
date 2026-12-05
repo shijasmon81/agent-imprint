@@ -1,6 +1,6 @@
 ---
 name: role-teacher
-description: Teacher role: working standards and step-by-step procedures for lesson planning, assessment and feedback. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Teacher role: standards and procedures for lesson planning, assessment and feedback.
 ---
 
 # Teacher role

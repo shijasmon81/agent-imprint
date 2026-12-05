@@ -1,6 +1,6 @@
 ---
 name: role-software-engineer
-description: Software Engineer role: working standards and step-by-step procedures for writing, reviewing and fixing production code. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Software Engineer role: standards and procedures for writing, reviewing and fixing production code.
 ---
 
 # Software Engineer role

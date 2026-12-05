@@ -310,7 +310,7 @@ test('the agent is asked to offer remembering a lasting preference, once, and ne
 
   const first = ctxOf('looks good. but never use emojis in commit messages');
   assert.match(first!, /lasting preference: "Never use emojis in commit messages"/);
-  assert.match(first!, /ingrain remember "Never use emojis in commit messages"/);
+  assert.match(first!, /ingrain remember 'Never use emojis in commit messages'/, 'single quotes: the shell expands nothing');
   assert.equal(ctxOf('never use emojis in commit messages!'), undefined, 'asked once per session');
   assert.equal(ctxOf('why do we never use emojis in commits?'), undefined, 'a question is not a preference');
   assert.equal(ctxOf('add a login page'), undefined);

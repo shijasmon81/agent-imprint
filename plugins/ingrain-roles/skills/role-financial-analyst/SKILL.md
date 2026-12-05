@@ -1,6 +1,6 @@
 ---
 name: role-financial-analyst
-description: Financial Analyst role: working standards and step-by-step procedures for financial models, forecasts and performance analysis. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Financial Analyst role: standards and procedures for financial models, forecasts and performance analysis.
 ---
 
 # Financial Analyst role

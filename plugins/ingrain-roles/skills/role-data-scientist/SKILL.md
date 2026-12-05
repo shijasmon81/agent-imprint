@@ -1,6 +1,6 @@
 ---
 name: role-data-scientist
-description: Data Scientist role: working standards and step-by-step procedures for analysis, modeling and experiments that others can trust. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Data Scientist role: standards and procedures for analysis, modeling and experiments that others can trust.
 ---
 
 # Data Scientist role

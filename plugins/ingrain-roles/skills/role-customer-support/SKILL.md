@@ -1,6 +1,6 @@
 ---
 name: role-customer-support
-description: Customer Support Agent role: working standards and step-by-step procedures for resolving customer issues clearly and kindly. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Customer Support Agent role: standards and procedures for resolving customer issues clearly and kindly.
 ---
 
 # Customer Support Agent role

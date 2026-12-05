@@ -4,6 +4,11 @@ import { correctionSentence } from './detect.ts';
 import { contentTokens, ruleFromCorrection, similar } from './learn.ts';
 import { suggestRole } from './procedures.ts';
 
+/** Single-quote for a POSIX shell: nothing inside is expanded ($HOME, `cmd`, $(cmd)). */
+export function shellQuote(s: string): string {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
 /** At most this many offers per session, so the agent never nags. */
 const MAX_OFFERS = 2;
 
@@ -29,7 +34,7 @@ export function rememberOffer(db: Db, prompt: string, sessionId: string | undefi
   }[];
   if (decided.some((r) => r.key === cand.key || same(r.text))) return null;
 
-  const asked = db.prepare(`SELECT text FROM remember_offers WHERE session_id = ?`).all(sessionId ?? '') as {
+  const asked = db.prepare(`SELECT text FROM remember_offers WHERE session_id = ? AND text NOT LIKE 'role:%'`).all(sessionId ?? '') as {
     text: string;
   }[];
   if (asked.length >= MAX_OFFERS || asked.some((a) => a.text === cand.text || same(a.text))) return null;
@@ -37,11 +42,10 @@ export function rememberOffer(db: Db, prompt: string, sessionId: string | undefi
     new Date().toISOString(), sessionId ?? '', cand.text,
   );
 
-  const quoted = cand.text.replace(/"/g, '\\"');
   return (
     `ingrain: the user's message may state a lasting preference: "${cand.text}". ` +
     'First do what they asked. Then end your reply with one short line asking whether ingrain should remember it for future sessions. ' +
-    `If they agree, run \`ingrain remember "${quoted}"\` (adjust the wording if they ask). ` +
+    `If they agree, run \`ingrain remember ${shellQuote(cand.text)}\` (adjust the wording if they ask). ` +
     'If they decline or do not answer, drop it and do not ask again.'
   );
 }

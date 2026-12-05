@@ -1,6 +1,6 @@
 ---
 name: role-business-analyst
-description: Business Analyst role: working standards and step-by-step procedures for requirements, processes and stakeholder alignment. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Business Analyst role: standards and procedures for requirements, processes and stakeholder alignment.
 ---
 
 # Business Analyst role

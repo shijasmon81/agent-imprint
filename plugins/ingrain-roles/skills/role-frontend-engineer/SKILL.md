@@ -1,6 +1,6 @@
 ---
 name: role-frontend-engineer
-description: Frontend Engineer role: working standards and step-by-step procedures for building accessible, fast user interfaces. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Frontend Engineer role: standards and procedures for building accessible, fast user interfaces.
 ---
 
 # Frontend Engineer role

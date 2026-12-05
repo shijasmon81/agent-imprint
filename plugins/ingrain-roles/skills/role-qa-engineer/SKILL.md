@@ -1,6 +1,6 @@
 ---
 name: role-qa-engineer
-description: QA Engineer role: working standards and step-by-step procedures for test planning, bug reports and release checks. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: QA Engineer role: standards and procedures for test planning, bug reports and release checks.
 ---
 
 # QA Engineer role

@@ -1,6 +1,6 @@
 ---
 name: role-project-manager
-description: Project Manager role: working standards and step-by-step procedures for planning, tracking and communicating projects. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: Project Manager role: standards and procedures for planning, tracking and communicating projects.
 ---
 
 # Project Manager role

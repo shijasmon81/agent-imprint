@@ -164,3 +164,14 @@ test('remember: a rule told directly is approved at once and sent to new session
   assert.deepEqual(rulesForProject(db, '/elsewhere').map((x) => x.id), [r.id], 'a project rule stays in its project');
   assert.equal(rememberRule(db, 'remember'), null, 'nothing to remember');
 });
+
+test('remember never turns a rejected rule into its opposite', async () => {
+  const { rememberRule } = await import('../src/store.ts');
+  const db = openDb(':memory:');
+  const no = rememberRule(db, 'do not add comments to the code')!;
+  setRuleStatus(db, [no.id], 'rejected');
+  const yes = rememberRule(db, 'add comments to the code')!;
+  assert.notEqual(yes.id, no.id);
+  assert.equal(yes.replaced, null);
+  assert.deepEqual(listRules(db).map((r) => `${r.status} ${r.text}`).sort(), ['approved Add comments to the code', 'rejected Do not add comments to the code']);
+});

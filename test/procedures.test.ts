@@ -39,7 +39,9 @@ test('your procedures: per project or global, yours win over a role\'s, removabl
 
   assert.throws(() => addProcedure(db, 'Bad Name', 'x', 'y'), /lowercase/);
   assert.throws(() => addProcedure(db, 'empty', 'x', '  '), /no steps/);
-  assert.equal(removeProcedure(db, 'release'), 2);
+  assert.equal(removeProcedure(db, 'release', undefined, '/work/app'), 1, 'only the one that applies here');
+  assert.equal(findProcedure(db, '/elsewhere', 'release')!.description, 'How we release. Use when shipping a version.', 'the global one survives');
+  assert.equal(removeProcedure(db, 'release', 'global'), 1);
 });
 
 test('new sessions are told which procedures exist, not their full text', () => {

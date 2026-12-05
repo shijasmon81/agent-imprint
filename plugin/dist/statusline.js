@@ -1,3 +1,4 @@
+import { hooksEnabled } from './config.js';
 import { contextTokensFromFile } from './session.js';
 import { rulesForProject } from './store.js';
 /**
@@ -13,8 +14,8 @@ const WARN = '\x1b[33m';
 const RESET = '\x1b[0m';
 const k = (n) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}k`);
 export function statusLine(db, stdin, cfg) {
-    if (!cfg.enabled)
-        return '';
+    if (!hooksEnabled(cfg))
+        return ''; // honours INGRAIN_DISABLE=1 like the hooks
     let input = {};
     try {
         input = JSON.parse(stdin || '{}');

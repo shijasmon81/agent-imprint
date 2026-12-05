@@ -34,7 +34,7 @@ function firstLine(content: unknown): string {
   return clip(line, 160);
 }
 
-/** Up to 6 distinct short lines that read like a decision or a next step. */
+/** Up to 5 distinct short lines that read like a decision or a next step. */
 function keyLines(texts: string[]): string[] {
   const out: string[] = [];
   for (const t of texts) {

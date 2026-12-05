@@ -23,11 +23,14 @@ export function ingrainHome(): string {
 export function migrateLegacyHome(legacy: string, home: string): boolean {
   if (existsSync(home) || !existsSync(legacy)) return false;
   try {
-    renameSync(legacy, home);
+    // Rename the database inside the old folder first, then the folder in one
+    // atomic step: a second process starting at the same moment either sees no
+    // new folder yet or a complete one, never a folder without its database.
     for (const suffix of ['', '-wal', '-shm']) {
-      const old = join(home, `imprint.db${suffix}`);
-      if (existsSync(old)) renameSync(old, join(home, `ingrain.db${suffix}`));
+      const old = join(legacy, `imprint.db${suffix}`);
+      if (existsSync(old)) renameSync(old, join(legacy, `ingrain.db${suffix}`));
     }
+    renameSync(legacy, home);
     return true;
   } catch {
     return false; // a failed move leaves the old folder in place; ingrain starts fresh

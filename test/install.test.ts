@@ -135,3 +135,25 @@ test('status line: added alongside user settings, never replaces someone else\'s
   assert.equal(removeStatusLine().removed, true);
   assert.equal(removeStatusLine().removed, false);
 });
+
+test('status line: someone else\'s command ending in "statusline" is never treated as ours', async () => {
+  const { installStatusLine, removeStatusLine } = await import('../src/install.ts');
+  for (const command of ['~/.claude/statusline', 'bash ~/bin/statusline', 'node "/x/other-tool.js" statusline']) {
+    const home = claudeHomeWith(JSON.stringify({ statusLine: { type: 'command', command } }));
+    assert.throws(() => installStatusLine(), /already have a status line/, command);
+    assert.equal(removeStatusLine().removed, false, command);
+    assert.equal(read(home).statusLine.command, command);
+  }
+});
+
+test('Homebrew\'s versioned node path is replaced by its stable link', async () => {
+  const { stableNode } = await import('../src/install.ts');
+  const prefix = mkdtempSync(join(tmpdir(), 'brew-'));
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(join(prefix, 'bin'));
+  writeFileSync(join(prefix, 'bin', 'node'), '');
+  assert.equal(stableNode(`${prefix}/Cellar/node/25.2.1/bin/node`), `${prefix}/bin/node`);
+  assert.equal(stableNode(`${prefix}/Cellar/node@22/22.1.0/bin/node`), `${prefix}/bin/node`);
+  assert.equal(stableNode('/usr/local/bin/node'), '/usr/local/bin/node');
+  assert.equal(stableNode('/nowhere/Cellar/node/25.2.1/bin/node'), '/nowhere/Cellar/node/25.2.1/bin/node', 'no stable link: keep the real path');
+});

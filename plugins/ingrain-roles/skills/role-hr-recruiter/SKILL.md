@@ -1,6 +1,6 @@
 ---
 name: role-hr-recruiter
-description: HR & Recruiter role: working standards and step-by-step procedures for hiring, interviewing and onboarding fairly. Use when the user picks this role, says it is their job, or asks for help with this kind of work.
+description: HR & Recruiter role: standards and procedures for hiring, interviewing and onboarding fairly.
 ---
 
 # HR & Recruiter role

@@ -5,6 +5,9 @@ import { transaction } from './db.js';
 import { contentTokens, normalizeKey, ruleFromSignal, similar } from './learn.js';
 /** Signal kinds whose rules are worded by people, so paraphrases should merge. */
 const WORDED = new Set(['correction', 'instruction']);
+/** A plain instruction must repeat within this many days to become a habit. */
+const WAIT_DAYS = 90;
+const MAX_WAITING = 2_000;
 /**
  * Ingest signals into the store and attach each to a candidate rule.
  *
@@ -22,11 +25,19 @@ export function ingest(db, signals) {
     const ruleId = db.prepare(`SELECT id FROM rules WHERE key = ?`);
     const linkRule = db.prepare(`UPDATE signals SET rule_id = ? WHERE id = ?`);
     const touchRule = db.prepare(`UPDATE rules SET updated_at = ? WHERE id = ?`);
-    // Learned rules worded by people, to match paraphrases against.
-    const worded = db.prepare(`SELECT id, text FROM rules WHERE origin = 'learned'`).all().map((r) => ({ id: r.id, tokens: contentTokens(r.text) }));
-    // Instructions seen once, waiting for a repeat in another session.
-    const waiting = db.prepare(`SELECT id, session_id AS sessionId, text FROM signals WHERE kind = 'instruction' AND rule_id IS NULL`)
-        .all().map((w) => ({ ...w, tokens: contentTokens(w.text) }));
+    // Learned rules and waiting instructions, loaded only when this batch has
+    // something worded by a person: the token saver ingests one noisy command at
+    // a time, and must not pay for this. Waiting instructions older than
+    // WAIT_DAYS are dropped from matching, so the work stays bounded.
+    const needsWords = signals.some((s) => WORDED.has(s.kind));
+    const worded = needsWords
+        ? db.prepare(`SELECT id, text FROM rules WHERE origin = 'learned'`).all().map((r) => ({ id: r.id, tokens: contentTokens(r.text) }))
+        : [];
+    const since = new Date(Date.now() - WAIT_DAYS * 86_400_000).toISOString();
+    const waiting = needsWords
+        ? db.prepare(`SELECT id, session_id AS sessionId, text FROM signals
+           WHERE kind = 'instruction' AND rule_id IS NULL AND ts >= ? ORDER BY ts DESC LIMIT ${MAX_WAITING}`).all(since).map((w) => ({ ...w, tokens: contentTokens(w.text) }))
+        : [];
     let newSignals = 0;
     let newRules = 0;
     const touched = new Set();

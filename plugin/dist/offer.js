@@ -2,6 +2,10 @@ import { classifyHeuristic } from './classify.js';
 import { correctionSentence } from './detect.js';
 import { contentTokens, ruleFromCorrection, similar } from './learn.js';
 import { suggestRole } from './procedures.js';
+/** Single-quote for a POSIX shell: nothing inside is expanded ($HOME, `cmd`, $(cmd)). */
+export function shellQuote(s) {
+    return `'${s.replace(/'/g, `'\\''`)}'`;
+}
 /** At most this many offers per session, so the agent never nags. */
 const MAX_OFFERS = 2;
 /**
@@ -24,14 +28,13 @@ export function rememberOffer(db, prompt, sessionId) {
     const decided = db.prepare(`SELECT key, text FROM rules WHERE status IN ('approved', 'rejected')`).all();
     if (decided.some((r) => r.key === cand.key || same(r.text)))
         return null;
-    const asked = db.prepare(`SELECT text FROM remember_offers WHERE session_id = ?`).all(sessionId ?? '');
+    const asked = db.prepare(`SELECT text FROM remember_offers WHERE session_id = ? AND text NOT LIKE 'role:%'`).all(sessionId ?? '');
     if (asked.length >= MAX_OFFERS || asked.some((a) => a.text === cand.text || same(a.text)))
         return null;
     db.prepare(`INSERT INTO remember_offers (ts, session_id, text) VALUES (?, ?, ?)`).run(new Date().toISOString(), sessionId ?? '', cand.text);
-    const quoted = cand.text.replace(/"/g, '\\"');
     return (`ingrain: the user's message may state a lasting preference: "${cand.text}". ` +
         'First do what they asked. Then end your reply with one short line asking whether ingrain should remember it for future sessions. ' +
-        `If they agree, run \`ingrain remember "${quoted}"\` (adjust the wording if they ask). ` +
+        `If they agree, run \`ingrain remember ${shellQuote(cand.text)}\` (adjust the wording if they ask). ` +
         'If they decline or do not answer, drop it and do not ask again.');
 }
 /**

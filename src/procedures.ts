@@ -66,11 +66,17 @@ export function addProcedure(db: Db, name: string, description: string, body: st
   ).run(name, scope, description.trim(), body.trim(), now, now);
 }
 
-export function removeProcedure(db: Db, name: string, scope?: string): number {
-  const res = scope
-    ? db.prepare(`DELETE FROM procedures WHERE name = ? AND scope = ?`).run(name, scope)
-    : db.prepare(`DELETE FROM procedures WHERE name = ?`).run(name);
-  return Number(res.changes);
+/**
+ * Remove one of the person's procedures. With a scope, exactly that one;
+ * without, only the one that applies at `cwd` (this project's, else the
+ * global one), never same-named procedures of other projects.
+ */
+export function removeProcedure(db: Db, name: string, scope?: string, cwd = process.cwd()): number {
+  if (scope) return Number(db.prepare(`DELETE FROM procedures WHERE name = ? AND scope = ?`).run(name, scope).changes);
+  const here = db
+    .prepare(`SELECT id FROM procedures WHERE name = ? AND ${inScope} ORDER BY length(scope) DESC LIMIT 1`)
+    .get(name, cwd, cwd) as { id: number } | undefined;
+  return here ? Number(db.prepare(`DELETE FROM procedures WHERE id = ?`).run(here.id).changes) : 0;
 }
 
 /** The short list new sessions get, so the agent knows these exist without reading them. */

@@ -86,9 +86,8 @@ function buildAllRoles(packs: Pack[]): void {
       writeFileSync(join(dir, `${s}.md`), skillBody(src));
       procedures.push(`- \`${s}.md\`: ${desc}`);
     }
-    const description =
-      `${p.name} role: working standards and step-by-step procedures for ${p.description.toLowerCase()}. ` +
-      'Use when the user picks this role, says it is their job, or asks for help with this kind of work.';
+    // Re-sent on every turn of every session (the skill list), times 19 roles: keep it short.
+    const description = `${p.name} role: standards and procedures for ${p.description.toLowerCase()}.`;
     writeFileSync(join(dir, 'SKILL.md'), [
       '---',
       `name: ${name}`,

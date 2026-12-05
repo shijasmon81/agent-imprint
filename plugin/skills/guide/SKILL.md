@@ -1,6 +1,6 @@
 ---
 name: guide
-description: Guide the user through the work they are doing now with a step-by-step procedure shown as a checklist. Use when the user asks for guidance, a checklist, the steps for their current task, or where they are in it.
+description: Guide the user through their current task as a step-by-step checklist. Use when they ask for steps, guidance or where they are.
 ---
 
 What the user wants guidance on: $ARGUMENTS

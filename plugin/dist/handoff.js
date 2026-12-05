@@ -25,7 +25,7 @@ function firstLine(content) {
     const line = text.split('\n').find((l) => l.trim()) ?? '';
     return clip(line, 160);
 }
-/** Up to 6 distinct short lines that read like a decision or a next step. */
+/** Up to 5 distinct short lines that read like a decision or a next step. */
 function keyLines(texts) {
     const out = [];
     for (const t of texts) {

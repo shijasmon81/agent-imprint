@@ -1,4 +1,4 @@
-import type { Config } from './config.ts';
+import { hooksEnabled, type Config } from './config.ts';
 import type { Db } from './db.ts';
 import { contextTokensFromFile } from './session.ts';
 import { rulesForProject } from './store.ts';
@@ -19,7 +19,7 @@ const RESET = '\x1b[0m';
 const k = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}k`);
 
 export function statusLine(db: Db, stdin: string, cfg: Config): string {
-  if (!cfg.enabled) return '';
+  if (!hooksEnabled(cfg)) return ''; // honours INGRAIN_DISABLE=1 like the hooks
   let input: { session_id?: string; transcript_path?: string; cwd?: string; workspace?: { current_dir?: string } } = {};
   try {
     input = JSON.parse(stdin || '{}');
