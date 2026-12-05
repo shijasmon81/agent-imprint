@@ -113,8 +113,27 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 | `mark <id...> preference\|task` | Override the classifier; your decision is final |
 | `saver on\|off\|status\|set` | Token saver |
 | `tokens [--days N]` | Token audit |
+| `handoff` | Print the handoff note for this project's last session |
 | `profile list\|set\|add\|remove\|show\|mode` | Role packs |
 | `disable` / `enable` / `doctor` / `debug on\|off` | Safety and diagnostics |
+
+## Handoff notes
+
+When a session starts, imprint gives the agent a short note on your last session in the same project, so it picks up where you left off without re-reading old history. The note is built on your machine from the transcript, with no LLM call. It holds:
+
+- your original goal and latest requests
+- the files changed and the git branch
+- where the agent left off
+- the decisions and next steps the agent mentioned
+- tests, builds, type checks or lint runs that were still failing
+
+| Setting | Default | What it does |
+|---|---|---|
+| `handoff` | `always` | `always`: every new session; `clear`: only after `/clear`; `off`: never |
+| `handoffMaxAgeHours` | `12` | Ignore sessions older than this |
+| `handoffMinTokens` | `10000` | Ignore sessions smaller than this |
+
+Change one with `imprint saver set handoff clear`. Run `imprint handoff` to see the note the next session will get.
 
 ## Signals (v0.1)
 

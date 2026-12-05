@@ -9,7 +9,12 @@ import type { SessionRow } from './session.ts';
  * it is free and needs no LLM.
  */
 
-const MAX_NOTE = 3_000;
+const MAX_NOTE = 3_500;
+/** Lines in the agent's replies that carry decisions, loose ends or next steps. */
+const KEY_LINE =
+  /^(next( step)?s?\b|then\b|todo\b|remaining\b|left to do\b|loose end|decided\b|decision\b|we('ll| will| decided)\b|i('d| would) (fix|do|suggest|recommend)|blocked\b|open question)|\b(next step|to-?do|loose end|we decided|decided to|agreed to|still failing|not done yet|left to do)\b/i;
+/** Only checks whose failure means unfinished work: tests, builds, type checks, linters. */
+const CHECK_CMD = /\b(test|tests|build|lint|typecheck|tsc|pytest|jest|vitest|mocha|cargo|go (test|build|vet)|mvn|gradle|make|validate|eslint|ruff|mypy)\b/;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 
 function clip(s: string, n: number): string {
@@ -21,11 +26,35 @@ function isRealPrompt(c: unknown): c is string {
   return typeof c === 'string' && !!c.trim() && !c.trimStart().startsWith('<');
 }
 
+function firstLine(content: unknown): string {
+  const text = typeof content === 'string'
+    ? content
+    : Array.isArray(content) ? content.map((c: any) => (typeof c?.text === 'string' ? c.text : '')).join('\n') : '';
+  const line = text.split('\n').find((l) => l.trim()) ?? '';
+  return clip(line, 160);
+}
+
+/** Up to 6 distinct short lines that read like a decision or a next step. */
+function keyLines(texts: string[]): string[] {
+  const out: string[] = [];
+  for (const t of texts) {
+    for (const raw of t.split('\n')) {
+      const line = clip(raw.replace(/^[\s>*#-]*(\d+\.)?\s*/, '').replace(/\*\*/g, ''), 200);
+      if (line.length < 12 || !KEY_LINE.test(line) || out.includes(line)) continue;
+      out.push(line);
+    }
+  }
+  return out.slice(-5);
+}
+
 export function buildHandoff(transcript: string): string | null {
   const prompts: string[] = [];
   const files: string[] = [];
   let lastAgentText = '';
   let branch = '';
+  const agentTexts: string[] = [];
+  const bashById = new Map<string, string>();
+  const failing = new Map<string, string>(); // command -> first line of its error
 
   for (const line of transcript.split('\n')) {
     if (!line.trim()) continue;
@@ -45,9 +74,23 @@ export function buildHandoff(transcript: string): string | null {
           ? c.filter((b: any) => b.type === 'text' && isRealPrompt(b.text)).map((b: any) => b.text).join('\n')
           : '';
       if (text) prompts.push(text);
+      if (Array.isArray(c)) {
+        for (const b of c) {
+          const cmd = b?.type === 'tool_result' ? bashById.get(b.tool_use_id) : undefined;
+          if (!cmd) continue;
+          if (b.is_error) failing.set(cmd, firstLine(b.content));
+          else failing.delete(cmd);
+        }
+      }
     } else if (e.type === 'assistant' && Array.isArray(e.message?.content)) {
       for (const b of e.message.content) {
-        if (b.type === 'text' && b.text?.trim()) lastAgentText = b.text;
+        if (b.type === 'text' && b.text?.trim()) {
+          lastAgentText = b.text;
+          agentTexts.push(b.text);
+        }
+        if (b.type === 'tool_use' && b.name === 'Bash' && typeof b.input?.command === 'string' && CHECK_CMD.test(b.input.command)) {
+          bashById.set(b.id, clip(b.input.command, 120));
+        }
         if (b.type === 'tool_use' && EDIT_TOOLS.has(b.name)) {
           const f = b.input?.file_path ?? b.input?.notebook_path;
           if (typeof f === 'string') {
@@ -70,6 +113,12 @@ export function buildHandoff(transcript: string): string | null {
   if (files.length) parts.push(`- Files changed: ${files.slice(-15).join(', ')}`);
   if (branch) parts.push(`- Git branch: ${branch}`);
   if (lastAgentText) parts.push(`- Where it left off: ${clip(lastAgentText, 700)}`);
+  const keys = keyLines(agentTexts.slice(-4, -1));
+  if (keys.length) parts.push(`- Decisions and next steps mentioned earlier:\n${keys.map((k) => `  - ${k}`).join('\n')}`);
+  if (failing.size) {
+    const f = [...failing].slice(-3).map(([cmd, err]) => `  - \`${cmd}\`${err ? `: ${err}` : ''}`);
+    parts.push(`- Still failing when the session ended:\n${f.join('\n')}`);
+  }
   parts.push('Check the current state of these files before assuming anything is finished.');
   return parts.join('\n').slice(0, MAX_NOTE);
 }

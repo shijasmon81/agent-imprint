@@ -54,9 +54,9 @@ export const DEFAULT_CONFIG: Config = {
     trimKeepChars: 5_000,
     contextWarnTokens: 150_000,
     contextWarnStep: 100_000,
-    handoff: 'clear',
+    handoff: 'always',
     handoffMaxAgeHours: 12,
-    handoffMinTokens: 50_000,
+    handoffMinTokens: 10_000,
   },
 };
 
