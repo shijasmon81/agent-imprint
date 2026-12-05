@@ -1,8 +1,8 @@
 {
-  "name": "ingrain-roles",
-  "displayName": "ingrain: all role packs",
+  "name": "wont-roles",
+  "displayName": "wont: all role packs",
   "version": "1.0.0-beta.1",
-  "description": "Standards and step-by-step procedures for 19 jobs. Pick your role, or several: /ingrain-roles:role teacher.",
+  "description": "Standards and step-by-step procedures for 19 jobs. Pick your role, or several: /wont-roles:role teacher.",
   "author": {
     "name": "Shijasmon H"
   },

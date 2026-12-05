@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ingrainHome } from './paths.js';
+import { wontHome } from './paths.js';
 export const DEFAULT_CONFIG = {
     enabled: true,
     askToRemember: true,
@@ -27,7 +27,7 @@ const ENUMS = {
     handoff: ['clear', 'always', 'off'],
 };
 export function configPath() {
-    return join(ingrainHome(), 'config.json');
+    return join(wontHome(), 'config.json');
 }
 export function loadConfig() {
     try {
@@ -43,9 +43,9 @@ export function loadConfig() {
         return structuredClone(DEFAULT_CONFIG);
     }
 }
-/** Hooks run only when enabled in config and not disabled by INGRAIN_DISABLE=1. */
+/** Hooks run only when enabled in config and not disabled by WONT_DISABLE=1. */
 export function hooksEnabled(cfg) {
-    return cfg.enabled && process.env.INGRAIN_DISABLE !== '1';
+    return cfg.enabled && process.env.WONT_DISABLE !== '1';
 }
 /**
  * Store only what differs from the defaults, so improved defaults in a new

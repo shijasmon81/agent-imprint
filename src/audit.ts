@@ -193,7 +193,7 @@ export function formatAudit(a: Audit, days: number, saverOn: boolean): string {
     }
   }
 
-  out.push(`\nToken saver: ${saverOn ? 'ON' : 'OFF (turn on: ingrain saver on)'}`);
+  out.push(`\nToken saver: ${saverOn ? 'ON' : 'OFF (turn on: wont saver on)'}`);
   if (!a.saver.length) out.push('  No savings recorded in this period yet.');
   for (const s of a.saver) {
     out.push(`  ${String(s.count).padStart(4)} ${(SAVER_LABELS[s.kind] ?? s.kind).padEnd(34)} ~${fmt(s.tokens)} kept out, ~${fmt(s.compounded)} with re-reads`);

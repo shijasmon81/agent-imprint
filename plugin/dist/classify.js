@@ -5,7 +5,7 @@
  * This is the free, offline first pass. It scores linguistic cues and, most
  * importantly, repetition: a correction made in several sessions is a habit,
  * not a task. Ambiguous rules are marked 'unsure' and can be settled by the
- * optional LLM pass (llm.ts) or by the developer (`ingrain mark`).
+ * optional LLM pass (llm.ts) or by the developer (`wont mark`).
  */
 const GENERAL = /\b(every|each|always|never)\b|\b(for|in|to) (all|any)\b/i;
 const PREFERENCE_CUES = [

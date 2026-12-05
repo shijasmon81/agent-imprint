@@ -1,3 +1,3 @@
 #!/bin/sh
-# Puts `ingrain` on the agent's PATH while the plugin is enabled.
+# Puts `wont` on the agent's PATH while the plugin is enabled.
 exec node --no-warnings "$(dirname "$0")/../dist/cli.js" "$@"

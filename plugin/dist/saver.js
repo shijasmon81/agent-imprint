@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { isNarrowed } from './learn.js';
-import { ingrainHome } from './paths.js';
+import { wontHome } from './paths.js';
 import { ingest } from './store.js';
 const BINARY = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.ipynb', '.ico', '.zip']);
 export const CHARS_PER_TOKEN = 4;
@@ -42,7 +42,7 @@ export function preToolUse(db, cfg, input) {
            AND (range_key = ? OR range_key = '0:0') LIMIT 1`)
             .get(input.session_id, file, st.mtimeMs, st.size, rangeKey(ti));
         if (prev) {
-            const msg = `ingrain token saver: ${file} has not changed since you read it earlier in this session, ` +
+            const msg = `wont token saver: ${file} has not changed since you read it earlier in this session, ` +
                 `so its content is already in your context. Use that instead of reading it again ` +
                 `(this avoids re-sending ${kTokens(st.size)}).`;
             if (cfg.duplicateReads === 'block') {
@@ -67,7 +67,7 @@ export function preToolUse(db, cfg, input) {
         if (lines <= cfg.capReadLines)
             return null; // few, very long lines: capping by lines won't help
         const shownChars = (st.size * cfg.capReadLines) / lines;
-        const note = `ingrain token saver: ${file} is ${lines} lines (${kTokens(st.size)}). Only lines 1-${cfg.capReadLines} were read. ` +
+        const note = `wont token saver: ${file} is ${lines} lines (${kTokens(st.size)}). Only lines 1-${cfg.capReadLines} were read. ` +
             `Use Grep to find what you need, then Read with offset/limit for that part.`;
         logEvent(db, input, 'capped_read', file, st.size - shownChars);
         if (input.permission_mode?.toLowerCase().includes('auto')) {
@@ -78,7 +78,7 @@ export function preToolUse(db, cfg, input) {
             hookSpecificOutput: {
                 hookEventName: 'PreToolUse',
                 permissionDecision: 'allow',
-                permissionDecisionReason: 'ingrain token saver capped a large read',
+                permissionDecisionReason: 'wont token saver capped a large read',
                 updatedInput: { ...ti, limit: cfg.capReadLines },
                 additionalContext: note,
             },
@@ -131,7 +131,7 @@ export function postToolUse(db, cfg, input) {
     // Learn: a command that floods the context becomes a candidate rule (needs repetition + approval).
     if (command && !isNarrowed(command) && input.tool_use_id) {
         ingest(db, [{
-                source: 'ingrain-saver', externalId: input.tool_use_id, kind: 'noisy_output',
+                source: 'wont-saver', externalId: input.tool_use_id, kind: 'noisy_output',
                 sessionId: input.session_id ?? '', project: input.cwd ?? null,
                 timestamp: new Date().toISOString(), text: command, context: String(total),
             }]);
@@ -139,7 +139,7 @@ export function postToolUse(db, cfg, input) {
     if (persisted)
         return null; // already handled by the agent: don't trim on top of it
     // Keep the full output on disk so nothing is lost.
-    const dir = join(ingrainHome(), 'outputs', (input.session_id ?? 'unknown').replace(/[^\w-]/g, '_'));
+    const dir = join(wontHome(), 'outputs', (input.session_id ?? 'unknown').replace(/[^\w-]/g, '_'));
     const file = join(dir, `${(input.tool_use_id ?? String(Date.now())).replace(/[^\w-]/g, '_')}.txt`);
     try {
         mkdirSync(dir, { recursive: true });
@@ -153,7 +153,7 @@ export function postToolUse(db, cfg, input) {
     const newStdout = trimText(stdout, outKeep);
     const newStderr = trimText(stderr, errKeep);
     const kept = newStdout.length + newStderr.length;
-    const note = `ingrain token saver: this output was ${total.toLocaleString('en-US')} chars (${kTokens(total)}), ` +
+    const note = `wont token saver: this output was ${total.toLocaleString('en-US')} chars (${kTokens(total)}), ` +
         `so only the start and end were kept. The full output is saved at ${file}. ` +
         `Search it with grep or read parts of it if you need more.`;
     logEvent(db, input, 'trimmed_output', command.slice(0, 200), total - kept);

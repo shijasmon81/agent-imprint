@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ingrainHome } from './paths.js';
+import { wontHome } from './paths.js';
 import { getPack, listPacks, syncPacks } from './profile.js';
 import { formatAudit, runAudit } from './audit.js';
 import { DEFAULT_CONFIG, hooksEnabled, loadConfig, saveConfig, setSaverOption } from './config.js';
@@ -15,61 +15,61 @@ import { addProcedure, availableProcedures, findProcedure, ownProcedures, remove
 import { agentsBlock, cursorRule, removeBlock, upsertBlock } from './export.js';
 import { collectStats } from './stats.js';
 import { editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, rulesForProject, scan, setRuleKind, setRuleStatus, } from './store.js';
-const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
+const HELP = `wont: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
-  ingrain init                     Scan past sessions and show what was learned
-  ingrain scan [--full]            Scan agent transcripts for new signals (--full: re-read all with current detection)
-  ingrain rules [--status S|all] [--kind K|all]
+  wont init                     Scan past sessions and show what was learned
+  wont scan [--full]            Scan agent transcripts for new signals (--full: re-read all with current detection)
+  wont rules [--status S|all] [--kind K|all]
                                    List rules (default: candidate preferences + unsure)
-  ingrain show <id>                Show a rule, why it was classified, and its evidence
-  ingrain remember <rule> [--project <path>]
+  wont show <id>                Show a rule, why it was classified, and its evidence
+  wont remember <rule> [--project <path>]
                                    Teach a rule directly; approved at once
-  ingrain export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]
+  wont export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]
                                    Write your rules to AGENTS.md (Codex, Cursor) and a Cursor rule file
-  ingrain ask on|off               Let the agent offer to remember a preference or suggest a role (default on)
-  ingrain procedure list [--all]   Step-by-step procedures: yours and your roles' (--all: every role's)
-  ingrain procedure show <name>    Print one procedure's steps
-  ingrain procedure add <name> --description "..." [--project <path>] < steps.md
+  wont ask on|off               Let the agent offer to remember a preference or suggest a role (default on)
+  wont procedure list [--all]   Step-by-step procedures: yours and your roles' (--all: every role's)
+  wont procedure show <name>    Print one procedure's steps
+  wont procedure add <name> --description "..." [--project <path>] < steps.md
                                    Save your own procedure (e.g. how this project releases)
-  ingrain procedure remove <name>  Delete one of your procedures
-  ingrain statusline install|remove
+  wont procedure remove <name>  Delete one of your procedures
+  wont statusline install|remove
                                    Show context size, rules and savings in Claude Code's status bar
-  ingrain approve <id...> [--project <path>]
+  wont approve <id...> [--project <path>]
                                    Approve rules (global unless --project)
-  ingrain reject <id...>           Reject rules
-  ingrain edit <id> <text>         Reword a rule
-  ingrain mark <id...> preference|task
+  wont reject <id...>           Reject rules
+  wont edit <id> <text>         Reword a rule
+  wont mark <id...> preference|task
                                    Override the classifier (your call is final)
-  ingrain classify [--llm] [--all] [--model M]
+  wont classify [--llm] [--all] [--model M]
                                    Re-run the offline classifier; with --llm, ask Claude
                                    to review undecided candidates (sends rule text and
                                    short evidence snippets to the Claude API)
-  ingrain stats                    Corrections over time, injections, token cost
+  wont stats                    Corrections over time, injections, token cost
 
 Role profile (a ready-made starting point for your job):
-  ingrain profile list             Available role packs
-  ingrain profile set <id...>      Use these packs (replaces the current choice)
-  ingrain profile add|remove <id>  Add or remove one pack
-  ingrain profile show             Your packs, their rules, and your learned rules
-  ingrain profile mode pack|pack+learn|learn
+  wont profile list             Available role packs
+  wont profile set <id...>      Use these packs (replaces the current choice)
+  wont profile add|remove <id>  Add or remove one pack
+  wont profile show             Your packs, their rules, and your learned rules
+  wont profile mode pack|pack+learn|learn
                                    Which rules reach the agent (default pack+learn)
 
 Token saver (off by default):
-  ingrain saver on|off             Turn the token saver on or off
-  ingrain saver status             Show saver settings
-  ingrain saver set <key> <value>  Change a setting (see: ingrain saver status)
-  ingrain saver reset              Restore default settings
-  ingrain tokens [--days N]        Where your tokens went, and what the saver saved
-  ingrain handoff                  Print the handoff note for this project's last session
-  ingrain install claude-code|codex [--write]
+  wont saver on|off             Turn the token saver on or off
+  wont saver status             Show saver settings
+  wont saver set <key> <value>  Change a setting (see: wont saver status)
+  wont saver reset              Restore default settings
+  wont tokens [--days N]        Where your tokens went, and what the saver saved
+  wont handoff                  Print the handoff note for this project's last session
+  wont install claude-code|codex [--write]
                                    Print (or write) the hook config (codex: rules, procedures and offers)
-  ingrain uninstall claude-code|codex
-                                   Remove ingrain's hooks (your other settings are kept)
-  ingrain disable | enable         Kill switch: hooks do nothing while disabled
-  ingrain doctor                   Check the install and time each hook
-  ingrain debug on|off             Log the shape of each hook call (no contents)
-  ingrain hook <event>             Hook entry points (called by the agent)
+  wont uninstall claude-code|codex
+                                   Remove wont's hooks (your other settings are kept)
+  wont disable | enable         Kill switch: hooks do nothing while disabled
+  wont doctor                   Check the install and time each hook
+  wont debug on|off             Log the shape of each hook call (no contents)
+  wont hook <event>             Hook entry points (called by the agent)
 `;
 const STATUSES = ['candidate', 'approved', 'rejected'];
 const KINDS = ['preference', 'task', 'unsure'];
@@ -81,7 +81,7 @@ function ids(args) {
     return out;
 }
 function fail(msg) {
-    console.error(`ingrain: ${msg}`);
+    console.error(`wont: ${msg}`);
     process.exit(1);
 }
 function printRules(filter) {
@@ -97,9 +97,9 @@ function printRules(filter) {
 function hiddenTaskCount() {
     return listRules(openDb(), { status: 'candidate', kinds: ['task'] }).length;
 }
-/** `ingrain debug on` writes the shape of each hook call (field names and sizes, never contents). */
+/** `wont debug on` writes the shape of each hook call (field names and sizes, never contents). */
 function debugLog(event, stdin, out) {
-    const flag = join(ingrainHome(), 'debug');
+    const flag = join(wontHome(), 'debug');
     if (!existsSync(flag))
         return;
     let shape = 'unparseable';
@@ -113,7 +113,7 @@ function debugLog(event, stdin, out) {
         };
     }
     catch { }
-    appendFileSync(join(ingrainHome(), 'debug.log'), JSON.stringify({ ts: new Date().toISOString(), event, shape, outputChars: out.length }) + '\n');
+    appendFileSync(join(wontHome(), 'debug.log'), JSON.stringify({ ts: new Date().toISOString(), event, shape, outputChars: out.length }) + '\n');
 }
 async function readStdin() {
     const chunks = [];
@@ -165,9 +165,9 @@ async function main() {
                 printRules({ status: 'candidate', kinds: DEFAULT_KINDS });
                 const hidden = hiddenTaskCount();
                 if (hidden)
-                    console.log(`\n${hidden} one-off task instruction(s) hidden. See them: ingrain rules --kind task`);
-                console.log('\nNext: ingrain approve <id...>   then   ingrain install claude-code');
-                console.log('Unsure about some? ingrain classify --llm   (asks Claude to review them)');
+                    console.log(`\n${hidden} one-off task instruction(s) hidden. See them: wont rules --kind task`);
+                console.log('\nNext: wont approve <id...>   then   wont install claude-code');
+                console.log('Unsure about some? wont classify --llm   (asks Claude to review them)');
             }
             return;
         }
@@ -202,7 +202,7 @@ async function main() {
         case 'remember': {
             const said = rest.join(' ');
             if (!said.trim())
-                fail('usage: ingrain remember <rule> [--project <path>]   e.g. ingrain remember "push straight to main"');
+                fail('usage: wont remember <rule> [--project <path>]   e.g. wont remember "push straight to main"');
             const scope = values.project ?? 'global';
             const r = rememberRule(openDb(), said, scope);
             if (!r)
@@ -210,7 +210,7 @@ async function main() {
             if (r.replaced)
                 console.log(`Updated #${r.id} (was: "${r.replaced}")`);
             console.log(`Remembered #${r.id}: "${r.text}"`);
-            console.log(`Approved for ${scope === 'global' ? 'every project' : scope}. New sessions start with it. Undo: ingrain reject ${r.id}`);
+            console.log(`Approved for ${scope === 'global' ? 'every project' : scope}. New sessions start with it. Undo: wont reject ${r.id}`);
             return;
         }
         case 'approve':
@@ -230,7 +230,7 @@ async function main() {
         case 'edit': {
             const [id, ...words] = rest;
             if (!words.length)
-                fail('usage: ingrain edit <id> <text>');
+                fail('usage: wont edit <id> <text>');
             if (!editRuleText(openDb(), ids([id])[0], words.join(' ')))
                 fail(`no rule #${id}`);
             return console.log('Updated.');
@@ -238,7 +238,7 @@ async function main() {
         case 'mark': {
             const kind = rest.at(-1);
             if (kind !== 'preference' && kind !== 'task')
-                fail('usage: ingrain mark <id...> preference|task');
+                fail('usage: wont mark <id...> preference|task');
             const db = openDb();
             const n = ids(rest.slice(0, -1)).filter((id) => setRuleKind(db, id, kind, 'user', 'marked by you')).length;
             return console.log(`Marked ${n} rule(s) as ${kind}.`);
@@ -253,7 +253,7 @@ async function main() {
                 // Loaded only here: hooks and every other command need no third-party packages,
                 // so the Claude Code plugin works without `npm install`.
                 const [{ DEFAULT_MODEL }, { llmReview }] = await Promise.all([import('./llm.js'), import('./review.js')]);
-                const model = values.model ?? process.env.INGRAIN_MODEL ?? DEFAULT_MODEL;
+                const model = values.model ?? process.env.WONT_MODEL ?? DEFAULT_MODEL;
                 console.log(`Asking ${model} to review candidate rules...`);
                 const r = await llmReview(db, { all: values.all, model });
                 if (!r.sent)
@@ -289,13 +289,13 @@ async function main() {
                 saveConfig(cfg);
                 console.log(`Token saver ${sub === 'on' ? 'ON' : 'OFF'}.`);
                 if (sub === 'on')
-                    console.log('Make sure the hooks are installed: ingrain install claude-code --write');
+                    console.log('Make sure the hooks are installed: wont install claude-code --write');
                 return;
             }
             if (sub === 'set') {
                 const [, key, value] = rest;
                 if (!key || value === undefined)
-                    fail('usage: ingrain saver set <key> <value>');
+                    fail('usage: wont saver set <key> <value>');
                 try {
                     cfg = setSaverOption(cfg, key, value);
                 }
@@ -310,7 +310,7 @@ async function main() {
                 return console.log('Saver settings reset to defaults (on/off state kept).');
             }
             if (sub !== 'status')
-                fail('usage: ingrain saver on|off|status|reset|set <key> <value>');
+                fail('usage: wont saver on|off|status|reset|set <key> <value>');
             console.log(`Token saver: ${cfg.saver.enabled ? 'ON' : 'OFF'}\n`);
             for (const [k, v] of Object.entries(cfg.saver)) {
                 if (k === 'enabled')
@@ -335,36 +335,36 @@ async function main() {
                     const on = cfg.profile.packs.includes(p.id) ? '*' : ' ';
                     console.log(` ${on} ${p.id.padEnd(22)} ${p.description}`);
                 }
-                return console.log('\n* = in your profile.   Use: ingrain profile set <id...>');
+                return console.log('\n* = in your profile.   Use: wont profile set <id...>');
             }
             if (sub === 'set' || sub === 'add' || sub === 'remove') {
                 const ids = rest.slice(1);
                 if (!ids.length)
-                    fail(`usage: ingrain profile ${sub} <pack-id...>`);
+                    fail(`usage: wont profile ${sub} <pack-id...>`);
                 const next = sub === 'set' ? [...new Set(ids)]
                     : sub === 'add' ? [...new Set([...cfg.profile.packs, ...ids])]
                         : cfg.profile.packs.filter((p) => !ids.includes(p));
                 const r = syncPacks(db, next);
                 if (r.unknown.length)
-                    fail(`unknown pack(s): ${r.unknown.join(', ')}. See: ingrain profile list`);
+                    fail(`unknown pack(s): ${r.unknown.join(', ')}. See: wont profile list`);
                 cfg = { ...cfg, profile: { ...cfg.profile, packs: next } };
                 saveConfig(cfg);
                 console.log(`Profile: ${next.length ? next.join(', ') : '(none)'}   +${r.added} rule(s), -${r.removed} rule(s)`);
                 if (sub !== 'remove')
-                    console.log('New sessions start with these standards. Reject any you disagree with: ingrain reject <id>');
+                    console.log('New sessions start with these standards. Reject any you disagree with: wont reject <id>');
                 return;
             }
             if (sub === 'mode') {
                 const mode = rest[1];
                 if (mode !== 'pack' && mode !== 'pack+learn' && mode !== 'learn')
-                    fail('usage: ingrain profile mode pack|pack+learn|learn');
+                    fail('usage: wont profile mode pack|pack+learn|learn');
                 saveConfig({ ...cfg, profile: { ...cfg.profile, mode } });
                 return console.log(`Profile mode: ${mode}`);
             }
             if (sub !== 'show')
-                fail('usage: ingrain profile list|set|add|remove|show|mode');
-            console.log(`Packs: ${cfg.profile.packs.length ? cfg.profile.packs.map((id) => getPack(id)?.name ?? id).join(', ') : '(none, see: ingrain profile list)'}`);
-            console.log(`Mode:  ${cfg.profile.mode}  (${{ pack: 'only pack standards reach the agent', 'pack+learn': 'pack standards + what ingrain learned from you; yours come first', learn: 'only what ingrain learned from you' }[cfg.profile.mode]})`);
+                fail('usage: wont profile list|set|add|remove|show|mode');
+            console.log(`Packs: ${cfg.profile.packs.length ? cfg.profile.packs.map((id) => getPack(id)?.name ?? id).join(', ') : '(none, see: wont profile list)'}`);
+            console.log(`Mode:  ${cfg.profile.mode}  (${{ pack: 'only pack standards reach the agent', 'pack+learn': 'pack standards + what wont learned from you; yours come first', learn: 'only what wont learned from you' }[cfg.profile.mode]})`);
             for (const id of cfg.profile.packs) {
                 console.log(`\n${getPack(id)?.name ?? id} standards:`);
                 printRules({ origin: `pack:${id}` });
@@ -401,12 +401,12 @@ async function main() {
                 }
                 const { path, backup } = installCodexHooks();
                 console.log(`Codex hooks written to ${path}${backup ? `\nBackup of the previous file: ${backup}` : ''}`);
-                console.log('Next: in Codex, open /hooks and trust the two ingrain hooks. Codex skips new hooks until you do.');
-                console.log('Codex then starts each session with your approved rules and procedures. Undo: ingrain uninstall codex');
+                console.log('Next: in Codex, open /hooks and trust the two wont hooks. Codex skips new hooks until you do.');
+                console.log('Codex then starts each session with your approved rules and procedures. Undo: wont uninstall codex');
                 return;
             }
             if (rest[0] === 'cursor') {
-                return console.log('Cursor reads rule files rather than ingrain hooks for now. Run: ingrain export cursor   (and ingrain export agents for AGENTS.md)');
+                return console.log('Cursor reads rule files rather than wont hooks for now. Run: wont export cursor   (and wont export agents for AGENTS.md)');
             }
             if (rest[0] !== 'claude-code')
                 fail('supported targets: claude-code, codex, cursor');
@@ -416,33 +416,33 @@ async function main() {
             }
             const { path, backup } = installClaudeHooks();
             console.log(`Hooks written to ${path}${backup ? `\nBackup of your previous settings: ${backup}` : ''}`);
-            console.log('Undo any time: ingrain uninstall claude-code   (or pause: ingrain disable)');
+            console.log('Undo any time: wont uninstall claude-code   (or pause: wont disable)');
             return;
         }
         case 'uninstall': {
             if (rest[0] === 'codex') {
                 const r = uninstallCodexHooks();
-                return console.log(r.removed ? `Removed ${r.removed} ingrain hook(s) from ${r.path}. Your other hooks are unchanged.` : `No ingrain hooks in ${r.path}. Nothing changed.`);
+                return console.log(r.removed ? `Removed ${r.removed} wont hook(s) from ${r.path}. Your other hooks are unchanged.` : `No wont hooks in ${r.path}. Nothing changed.`);
             }
             if (rest[0] !== 'claude-code')
                 fail('supported targets: claude-code, codex');
             const r = uninstallClaudeHooks();
             if (!r.removed)
-                return console.log(`No ingrain hooks found in ${r.path}. Nothing changed.`);
-            console.log(`Removed ${r.removed} ingrain hook(s) from ${r.path}. Your other settings are unchanged.`);
+                return console.log(`No wont hooks found in ${r.path}. Nothing changed.`);
+            console.log(`Removed ${r.removed} wont hook(s) from ${r.path}. Your other settings are unchanged.`);
             if (r.backup)
                 console.log(`Backup of the settings before uninstalling: ${r.backup}`);
             return;
         }
         case 'debug': {
-            const flag = join(ingrainHome(), 'debug');
+            const flag = join(wontHome(), 'debug');
             if (rest[0] === 'on')
                 writeFileSync(flag, '');
             else if (rest[0] === 'off')
                 rmSync(flag, { force: true });
             else
-                fail('usage: ingrain debug on|off');
-            return console.log(`Debug logging ${rest[0]}: ${join(ingrainHome(), 'debug.log')} (field names and sizes only)`);
+                fail('usage: wont debug on|off');
+            return console.log(`Debug logging ${rest[0]}: ${join(wontHome(), 'debug.log')} (field names and sizes only)`);
         }
         case 'statusline': {
             if (rest[0] === 'install') {
@@ -453,7 +453,7 @@ async function main() {
                         console.log(`Replaced your previous status line: ${JSON.stringify(r.replaced)}`);
                     if (r.backup)
                         console.log(`Backup of your previous settings: ${r.backup}`);
-                    console.log('Undo: ingrain statusline remove');
+                    console.log('Undo: wont statusline remove');
                 }
                 catch (err) {
                     fail(err.message);
@@ -462,14 +462,14 @@ async function main() {
             }
             if (rest[0] === 'remove') {
                 const r = removeStatusLine();
-                return console.log(r.removed ? `Removed ingrain's status line from ${r.path}.` : 'No ingrain status line was set. Nothing changed.');
+                return console.log(r.removed ? `Removed wont's status line from ${r.path}.` : 'No wont status line was set. Nothing changed.');
             }
             // Rendering: called by Claude Code on every refresh. Must never fail or print errors.
             try {
                 process.stdout.write(statusLine(openDb(), await readStdin(), loadConfig()));
             }
             catch {
-                process.stdout.write('ingrain');
+                process.stdout.write('wont');
             }
             return;
         }
@@ -482,27 +482,27 @@ async function main() {
             if (sub === 'list') {
                 const procs = availableProcedures(db, cwd, cfg.profile.packs, values.all);
                 if (!procs.length) {
-                    return console.log('No procedures here yet. Add your own: ingrain procedure add <name> --description "..." < steps.md\n' +
-                        'Or see every role\'s: ingrain procedure list --all');
+                    return console.log('No procedures here yet. Add your own: wont procedure add <name> --description "..." < steps.md\n' +
+                        'Or see every role\'s: wont procedure list --all');
                 }
                 for (const p of procs) {
                     const from = p.source === 'yours' ? (p.scope === 'global' ? 'yours' : 'yours, this project') : p.source;
                     console.log(`${p.name.padEnd(30)} ${from.padEnd(20)} ${p.description}`);
                 }
                 if (!values.all)
-                    console.log('\nEvery role\'s procedures: ingrain procedure list --all');
+                    console.log('\nEvery role\'s procedures: wont procedure list --all');
                 return;
             }
             if (sub === 'show') {
                 const p = rest[1] ? findProcedure(db, cwd, rest[1]) : undefined;
                 if (!p)
-                    fail(`no procedure named "${rest[1] ?? ''}". See: ingrain procedure list --all`);
+                    fail(`no procedure named "${rest[1] ?? ''}". See: wont procedure list --all`);
                 return console.log(`# ${p.name}  (${p.source === 'yours' ? 'yours' : `role: ${p.source}`})\n${p.description}\n\n${p.body}`);
             }
             if (sub === 'add') {
                 const name = rest[1];
                 if (!name || !values.description) {
-                    fail('usage: ingrain procedure add <name> --description "what it is for; use when ..." [--project <path>] (--file steps.md | < steps.md)');
+                    fail('usage: wont procedure add <name> --description "what it is for; use when ..." [--project <path>] (--file steps.md | < steps.md)');
                 }
                 const body = values.file ? readFileSync(values.file, 'utf8') : process.stdin.isTTY ? '' : await readStdin();
                 try {
@@ -517,15 +517,15 @@ async function main() {
                 const n = rest[1] ? removeProcedure(db, rest[1], values.project) : 0;
                 return console.log(n ? `Removed ${n} procedure(s) named "${rest[1]}".` : `None of your procedures is named "${rest[1] ?? ''}".`);
             }
-            return fail('usage: ingrain procedure list [--all] | show <name> | add <name> --description "..." | remove <name>');
+            return fail('usage: wont procedure list [--all] | show <name> | add <name> --description "..." | remove <name>');
         }
         case 'export': {
             const target = rest[0] ?? 'all';
             if (!['all', 'agents', 'cursor'].includes(target))
-                fail('usage: ingrain export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]');
+                fail('usage: wont export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]');
             const dir = values.project ?? process.cwd();
             const agentsPath = join(dir, 'AGENTS.md');
-            const cursorPath = join(dir, '.cursor', 'rules', 'ingrain.mdc');
+            const cursorPath = join(dir, '.cursor', 'rules', 'wont.mdc');
             const doAgents = target !== 'cursor';
             const doCursor = target !== 'agents';
             if (values.remove) {
@@ -537,7 +537,7 @@ async function main() {
                             writeFileSync(agentsPath, after);
                         else
                             rmSync(agentsPath);
-                        console.log(`Removed ingrain's section from ${agentsPath}.`);
+                        console.log(`Removed wont's section from ${agentsPath}.`);
                     }
                 }
                 if (doCursor && existsSync(cursorPath)) {
@@ -553,43 +553,43 @@ async function main() {
                 procedures: ownProcedures(db, dir),
             };
             if (!content.rules.length && !content.procedures.length) {
-                return console.log('Nothing to export yet: no approved rules or procedures of your own apply here. Add one with /ingrain:remember.');
+                return console.log('Nothing to export yet: no approved rules or procedures of your own apply here. Add one with /wont:remember.');
             }
             const summary = `${content.rules.length} rule(s), ${content.procedures.length} procedure(s)`;
             if (values['dry-run']) {
                 if (doAgents)
-                    console.log(`--- ${agentsPath} (ingrain section) ---\n${agentsBlock(content)}\n`);
+                    console.log(`--- ${agentsPath} (wont section) ---\n${agentsBlock(content)}\n`);
                 if (doCursor)
                     console.log(`--- ${cursorPath} ---\n${cursorRule(content)}`);
                 return;
             }
             if (doAgents) {
                 writeFileSync(agentsPath, upsertBlock(existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : null, agentsBlock(content)));
-                console.log(`AGENTS.md (read by Codex and Cursor): ${summary} in ingrain's section of ${agentsPath}. Your own text in it is untouched.`);
+                console.log(`AGENTS.md (read by Codex and Cursor): ${summary} in wont's section of ${agentsPath}. Your own text in it is untouched.`);
             }
             if (doCursor) {
                 mkdirSync(dirname(cursorPath), { recursive: true });
                 writeFileSync(cursorPath, cursorRule(content));
                 console.log(`Cursor rule (applies to every request): ${cursorPath}`);
             }
-            console.log('Rerun after changing rules. Undo: ingrain export --remove');
+            console.log('Rerun after changing rules. Undo: wont export --remove');
             return;
         }
         case 'ask': {
             const cfg = loadConfig();
             if (rest[0] !== 'on' && rest[0] !== 'off') {
-                return console.log(`Ask to remember and suggest roles: ${cfg.askToRemember ? 'ON' : 'OFF'}   (ingrain ask on|off)`);
+                return console.log(`Ask to remember and suggest roles: ${cfg.askToRemember ? 'ON' : 'OFF'}   (wont ask on|off)`);
             }
             saveConfig({ ...cfg, askToRemember: rest[0] === 'on' });
             return console.log(rest[0] === 'on'
                 ? 'When a message sounds like a lasting preference, the agent asks once whether to remember it, and when your work clearly fits a role you have not turned on, it mentions that role once.'
-                : 'The agent will no longer offer to remember preferences or suggest roles. /ingrain:remember and /ingrain:guide still work.');
+                : 'The agent will no longer offer to remember preferences or suggest roles. /wont:remember and /wont:guide still work.');
         }
         case 'disable':
         case 'enable': {
             const cfg = loadConfig();
             saveConfig({ ...cfg, enabled: cmd === 'enable' });
-            return console.log(cmd === 'enable' ? 'ingrain hooks enabled.' : 'ingrain hooks disabled: they now do nothing. Re-enable: ingrain enable');
+            return console.log(cmd === 'enable' ? 'wont hooks enabled.' : 'wont hooks disabled: they now do nothing. Re-enable: wont enable');
         }
         case 'doctor': {
             const cfg = loadConfig();
@@ -599,13 +599,13 @@ async function main() {
             console.log(`Settings:    ${hooks.events.length ? `manual hooks in ${hooks.path}` : 'no manual hooks'}`);
             if (plugin?.enabled && hooks.events.length) {
                 console.log('  PROBLEM: installed both as a plugin and as manual hooks, so every hook runs twice.');
-                console.log('           Fix: ingrain uninstall claude-code');
+                console.log('           Fix: wont uninstall claude-code');
             }
             if (!plugin && !hooks.events.length)
                 console.log('  Not connected to Claude Code. See the README to install the plugin.');
             for (const p of hooks.missingScripts)
                 console.log(`  PROBLEM: hook points to a missing file: ${p}  (reinstall or uninstall)`);
-            console.log(`ingrain:     ${hooksEnabled(cfg) ? 'enabled' : 'DISABLED'}${process.env.INGRAIN_DISABLE === '1' ? ' (INGRAIN_DISABLE=1)' : ''}`);
+            console.log(`wont:     ${hooksEnabled(cfg) ? 'enabled' : 'DISABLED'}${process.env.WONT_DISABLE === '1' ? ' (WONT_DISABLE=1)' : ''}`);
             console.log(`Token saver: ${cfg.saver.enabled ? 'ON' : 'OFF'}`);
             const db = openDb();
             const sample = JSON.stringify({ session_id: 'doctor', cwd: process.cwd(), source: 'startup', tool_name: 'Read', tool_input: { file_path: 'package.json' }, tool_response: {} });
@@ -640,7 +640,7 @@ async function main() {
                     process.stdout.write(out);
             }
             catch (err) {
-                if (process.env.INGRAIN_DEBUG)
+                if (process.env.WONT_DEBUG)
                     console.error(err);
             }
             return;

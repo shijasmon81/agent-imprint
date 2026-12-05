@@ -136,7 +136,7 @@ export function rememberRule(db, raw, scope = 'global') {
             .lastInsertRowid);
     }
     setRuleStatus(db, [id], 'approved', scope);
-    setRuleKind(db, id, 'preference', 'user', 'told directly with ingrain remember');
+    setRuleKind(db, id, 'preference', 'user', 'told directly with wont remember');
     return { id, text, replaced: existing && existing.text !== text ? existing.text : null };
 }
 /**

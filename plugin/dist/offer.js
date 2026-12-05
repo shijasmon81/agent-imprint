@@ -11,7 +11,7 @@ const MAX_OFFERS = 2;
 /**
  * When the person's message states what reads as a lasting preference
  * ("never use emojis in commit messages"), return an instruction for the agent
- * to ask once, after doing the work, whether ingrain should remember it.
+ * to ask once, after doing the work, whether wont should remember it.
  * Nothing is saved unless the person says yes. Returns null when the message
  * holds no clear preference, the rule is already decided, or this session
  * has been asked enough.
@@ -32,9 +32,9 @@ export function rememberOffer(db, prompt, sessionId) {
     if (asked.length >= MAX_OFFERS || asked.some((a) => a.text === cand.text || same(a.text)))
         return null;
     db.prepare(`INSERT INTO remember_offers (ts, session_id, text) VALUES (?, ?, ?)`).run(new Date().toISOString(), sessionId ?? '', cand.text);
-    return (`ingrain: the user's message may state a lasting preference: "${cand.text}". ` +
-        'First do what they asked. Then end your reply with one short line asking whether ingrain should remember it for future sessions. ' +
-        `If they agree, run \`ingrain remember ${shellQuote(cand.text)}\` (adjust the wording if they ask). ` +
+    return (`wont: the user's message may state a lasting preference: "${cand.text}". ` +
+        'First do what they asked. Then end your reply with one short line asking whether wont should remember it for future sessions. ' +
+        `If they agree, run \`wont remember ${shellQuote(cand.text)}\` (adjust the wording if they ask). ` +
         'If they decline or do not answer, drop it and do not ask again.');
 }
 /**
@@ -56,8 +56,8 @@ export function roleOffer(db, prompt, sessionId, activePacks) {
         return null;
     db.prepare(`INSERT INTO remember_offers (ts, session_id, text) VALUES (?, ?, ?)`).run(new Date().toISOString(), sessionId ?? '', `${key}${pack.id}`);
     const procs = (pack.procedures ?? []).map((p) => p.name).join(', ');
-    return (`ingrain: this looks like ${pack.name} work. ingrain has a ${pack.name} role with working standards` +
+    return (`wont: this looks like ${pack.name} work. wont has a ${pack.name} role with working standards` +
         (procs ? ` and step-by-step procedures (${procs})` : '') +
         '. After handling the request, mention this once in one short line: they can turn it on for every session with ' +
-        `\`ingrain profile add ${pack.id}\`, or for this chat with /ingrain-roles:role ${pack.id}. Do not mention it again.`);
+        `\`wont profile add ${pack.id}\`, or for this chat with /wont-roles:role ${pack.id}. Do not mention it again.`);
 }

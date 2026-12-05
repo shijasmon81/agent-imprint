@@ -55,7 +55,7 @@ export function procedureIndex(procs, limit = 12) {
         return '';
     const lines = procs.slice(0, limit).map((p) => `- ${p.name} (${p.source === 'yours' ? 'yours' : p.source}): ${p.description}`);
     return [
-        'Procedures for this work. When a task matches one, run `ingrain procedure show <name>` and follow its steps, ' +
+        'Procedures for this work. When a task matches one, run `wont procedure show <name>` and follow its steps, ' +
             'showing them as a short checklist (✓ done, → now, ☐ to do) as you go:',
         ...lines,
     ].join('\n');

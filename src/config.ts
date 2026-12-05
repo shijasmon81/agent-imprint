@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ingrainHome } from './paths.ts';
+import { wontHome } from './paths.ts';
 
 export interface SaverConfig {
   enabled: boolean;
@@ -72,7 +72,7 @@ const ENUMS: Partial<Record<keyof SaverConfig, readonly string[]>> = {
 };
 
 export function configPath(): string {
-  return join(ingrainHome(), 'config.json');
+  return join(wontHome(), 'config.json');
 }
 
 export function loadConfig(): Config {
@@ -89,9 +89,9 @@ export function loadConfig(): Config {
   }
 }
 
-/** Hooks run only when enabled in config and not disabled by INGRAIN_DISABLE=1. */
+/** Hooks run only when enabled in config and not disabled by WONT_DISABLE=1. */
 export function hooksEnabled(cfg: Config): boolean {
-  return cfg.enabled && process.env.INGRAIN_DISABLE !== '1';
+  return cfg.enabled && process.env.WONT_DISABLE !== '1';
 }
 
 /**

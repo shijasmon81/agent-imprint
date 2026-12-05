@@ -5,7 +5,7 @@ import { z } from 'zod';
 /**
  * Optional LLM pass: asks Claude whether each candidate rule is a durable
  * preference or a one-off task, and rewrites preferences as clean, general
- * instructions. Opt-in only (`ingrain classify --llm`): it sends the rule text
+ * instructions. Opt-in only (`wont classify --llm`): it sends the rule text
  * and short evidence snippets to the Claude API.
  */
 

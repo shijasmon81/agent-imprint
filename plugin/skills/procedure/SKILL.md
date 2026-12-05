@@ -12,7 +12,7 @@ The procedure to save: $ARGUMENTS
 5. Once confirmed, save it with the Bash tool:
 
    ```
-   ingrain procedure add <name> --description '<description>' <<'STEPS'
+   wont procedure add <name> --description '<description>' <<'STEPS'
    <the numbered steps>
    STEPS
    ```

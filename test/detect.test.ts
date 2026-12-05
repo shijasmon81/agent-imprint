@@ -51,7 +51,7 @@ test('command prefix', () => {
 
 test('a question is never a correction', async () => {
   const { correctionSentence } = await import('../src/detect.ts');
-  for (const t of ['no ingrain logos?', 'why did you use axios instead of fetch?', 'should we always run the tests?', 'can you never do that'])
+  for (const t of ['no wont logos?', 'why did you use axios instead of fetch?', 'should we always run the tests?', 'can you never do that'])
     assert.equal(correctionSentence(t), null, t);
 });
 

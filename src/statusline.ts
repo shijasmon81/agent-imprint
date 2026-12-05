@@ -7,7 +7,7 @@ import { rulesForProject } from './store.ts';
  * One line for Claude Code's status bar, so the cost of a long session is
  * visible while it grows instead of only in a later audit:
  *
- *   ingrain · ctx 312k, re-sent every turn · /clear keeps your progress · 3 rules · saved ~40k
+ *   wont · ctx 312k, re-sent every turn · /clear keeps your progress · 3 rules · saved ~40k
  *
  * Runs on every status refresh, so it only reads the end of the transcript.
  */
@@ -19,14 +19,14 @@ const RESET = '\x1b[0m';
 const k = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}k`);
 
 export function statusLine(db: Db, stdin: string, cfg: Config): string {
-  if (!hooksEnabled(cfg)) return ''; // honours INGRAIN_DISABLE=1 like the hooks
+  if (!hooksEnabled(cfg)) return ''; // honours WONT_DISABLE=1 like the hooks
   let input: { session_id?: string; transcript_path?: string; cwd?: string; workspace?: { current_dir?: string } } = {};
   try {
     input = JSON.parse(stdin || '{}');
   } catch {
     // no input: still show the name
   }
-  const parts = ['ingrain'];
+  const parts = ['wont'];
 
   const ctx = contextTokensFromFile(input.transcript_path);
   if (ctx) {

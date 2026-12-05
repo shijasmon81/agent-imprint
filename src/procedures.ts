@@ -6,8 +6,8 @@ import { listPacks, type Pack } from './profile.ts';
  * Procedures: step-by-step ways of doing a kind of work. They come from two
  * places: the role packs (bug fix workflow, month-end close, lesson plan, ...)
  * and the person's own ("how we release this project"), saved with
- * `ingrain procedure add`. Agents read one when a task matches and follow it
- * as a visible checklist (/ingrain:guide).
+ * `wont procedure add`. Agents read one when a task matches and follow it
+ * as a visible checklist (/wont:guide).
  */
 
 export interface Procedure {
@@ -84,7 +84,7 @@ export function procedureIndex(procs: Procedure[], limit = 12): string {
   if (!procs.length) return '';
   const lines = procs.slice(0, limit).map((p) => `- ${p.name} (${p.source === 'yours' ? 'yours' : p.source}): ${p.description}`);
   return [
-    'Procedures for this work. When a task matches one, run `ingrain procedure show <name>` and follow its steps, ' +
+    'Procedures for this work. When a task matches one, run `wont procedure show <name>` and follow its steps, ' +
       'showing them as a short checklist (✓ done, → now, ☐ to do) as you go:',
     ...lines,
   ].join('\n');

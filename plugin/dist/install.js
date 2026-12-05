@@ -1,9 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claudeHome, codexHome } from './paths.js';
-const INGRAIN_HOOK = /\bhook (prompt|stop|session-start|pre-tool|post-tool)$/;
-const isIngrain = (e) => e.hooks?.some((h) => INGRAIN_HOOK.test(h.command)) ?? false;
-/** The shell command Claude Code should run for a given ingrain hook. */
+const WONT_HOOK = /\bhook (prompt|stop|session-start|pre-tool|post-tool)$/;
+const isWont = (e) => e.hooks?.some((h) => WONT_HOOK.test(h.command)) ?? false;
+/** The shell command Claude Code should run for a given wont hook. */
 export function hookCommand(event) {
     return `"${stableNode()}" --no-warnings "${process.argv[1]}" hook ${event}`;
 }
@@ -22,7 +22,7 @@ const entry = (event, matcher) => ({
     hooks: [{ type: 'command', command: hookCommand(event), timeout: 10 }],
 });
 /**
- * All hooks are installed once. Token-saver hooks check `ingrain saver on|off`
+ * All hooks are installed once. Token-saver hooks check `wont saver on|off`
  * at run time, so toggling never requires editing settings again.
  */
 export function claudeHookConfig() {
@@ -34,14 +34,14 @@ export function claudeHookConfig() {
         Stop: [entry('stop')],
     };
 }
-/** Remove every ingrain hook, dropping events and the hooks key if they end up empty. */
+/** Remove every wont hook, dropping events and the hooks key if they end up empty. */
 export function removeHooks(settings) {
     if (!settings.hooks)
         return { settings, removed: 0 };
     let removed = 0;
     const hooks = {};
     for (const [event, entries] of Object.entries(settings.hooks)) {
-        const kept = entries.filter((e) => !isIngrain(e));
+        const kept = entries.filter((e) => !isWont(e));
         removed += entries.length - kept.length;
         if (kept.length)
             hooks[event] = kept;
@@ -49,7 +49,7 @@ export function removeHooks(settings) {
     const { hooks: _old, ...rest } = settings;
     return { settings: Object.keys(hooks).length ? { ...rest, hooks } : rest, removed };
 }
-/** Merge ingrain's hooks into settings, replacing any earlier ingrain entries. */
+/** Merge wont's hooks into settings, replacing any earlier wont entries. */
 export function mergeHooks(settings, add) {
     const hooks = { ...(removeHooks(settings).settings.hooks ?? {}) };
     for (const [event, entries] of Object.entries(add))
@@ -76,9 +76,9 @@ function backup(path) {
     if (!existsSync(path))
         return null;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    let dest = `${path}.ingrain-backup-${stamp}`;
+    let dest = `${path}.wont-backup-${stamp}`;
     for (let n = 1; existsSync(dest); n++)
-        dest = `${path}.ingrain-backup-${stamp}-${n}`; // never overwrite
+        dest = `${path}.wont-backup-${stamp}-${n}`; // never overwrite
     copyFileSync(path, dest);
     return dest;
 }
@@ -86,7 +86,7 @@ function backup(path) {
 function writeAtomic(path, settings) {
     const text = JSON.stringify(settings, null, 2) + '\n';
     JSON.parse(text); // sanity check before replacing anything
-    const tmp = `${path}.ingrain-tmp-${process.pid}`;
+    const tmp = `${path}.wont-tmp-${process.pid}`;
     writeFileSync(tmp, text);
     renameSync(tmp, path);
 }
@@ -106,11 +106,11 @@ export function uninstallClaudeHooks() {
     writeAtomic(path, settings);
     return { path, removed, backup: b };
 }
-/** Whether ingrain is installed as a Claude Code plugin, and enabled. */
+/** Whether wont is installed as a Claude Code plugin, and enabled. */
 export function pluginStatus() {
     try {
         const enabled = (readSettings(settingsPath()).enabledPlugins ?? {});
-        const key = Object.keys(enabled).find((k) => k.startsWith('ingrain@'));
+        const key = Object.keys(enabled).find((k) => k.startsWith('wont@'));
         return key ? { key, enabled: enabled[key] === true } : null;
     }
     catch {
@@ -130,7 +130,7 @@ export function installedHooks() {
     const events = [];
     const missing = new Set();
     for (const [event, entries] of Object.entries(settings.hooks ?? {})) {
-        for (const e of entries.filter(isIngrain)) {
+        for (const e of entries.filter(isWont)) {
             events.push(event);
             for (const h of e.hooks) {
                 const script = /"([^"]+\.(?:js|ts))"/.exec(h.command)?.[1];
@@ -141,38 +141,38 @@ export function installedHooks() {
     }
     return { path, events, missingScripts: [...missing] };
 }
-/** The status line command, pointing at this install's CLI so it works without ingrain on PATH. */
+/** The status line command, pointing at this install's CLI so it works without wont on PATH. */
 export function statusLineCommand() {
     return `"${stableNode()}" --no-warnings "${process.argv[1]}" statusline`;
 }
-/** Only ingrain's own command: `"<node>" --no-warnings "<.../ingrain or .../cli.js>" statusline`. */
-const INGRAIN_STATUS_LINE = /--no-warnings "[^"]*(?:\/ingrain|\/cli\.js)" statusline$/;
-const isIngrainStatusLine = (v) => {
+/** Only wont's own command: `"<node>" --no-warnings "<.../wont or .../cli.js>" statusline`. */
+const WONT_STATUS_LINE = /--no-warnings "[^"]*(?:\/wont|\/cli\.js)" statusline$/;
+const isWontStatusLine = (v) => {
     if (!v || typeof v !== 'object')
         return false;
     const command = String(v.command ?? '');
-    return command === statusLineCommand() || INGRAIN_STATUS_LINE.test(command);
+    return command === statusLineCommand() || WONT_STATUS_LINE.test(command);
 };
 /**
- * Show ingrain's line in Claude Code's status bar. A status line someone else
+ * Show wont's line in Claude Code's status bar. A status line someone else
  * set up is never replaced unless `force` is given; a backup is kept either way.
  */
 export function installStatusLine(force = false) {
     const path = settingsPath();
     const settings = readSettings(path);
     const current = settings.statusLine;
-    if (current && !isIngrainStatusLine(current) && !force) {
+    if (current && !isWontStatusLine(current) && !force) {
         throw new Error(`Your settings already have a status line (${JSON.stringify(current)}). ` +
-            'Keep it, or replace it with: ingrain statusline install --force (a backup is kept).');
+            'Keep it, or replace it with: wont statusline install --force (a backup is kept).');
     }
     const b = backup(path);
     writeAtomic(path, { ...settings, statusLine: { type: 'command', command: statusLineCommand(), padding: 0 } });
-    return { path, backup: b, replaced: current && !isIngrainStatusLine(current) ? current : null };
+    return { path, backup: b, replaced: current && !isWontStatusLine(current) ? current : null };
 }
 export function removeStatusLine() {
     const path = settingsPath();
     const settings = readSettings(path);
-    if (!isIngrainStatusLine(settings.statusLine))
+    if (!isWontStatusLine(settings.statusLine))
         return { path, removed: false, backup: null };
     const b = backup(path);
     const { statusLine: _, ...rest } = settings;
@@ -181,10 +181,10 @@ export function removeStatusLine() {
 }
 /**
  * Codex runs the same kind of lifecycle hooks, with the same input fields and
- * the same way of adding context, so ingrain's handlers work unchanged for:
+ * the same way of adding context, so wont's handlers work unchanged for:
  * - SessionStart: approved rules, procedures and the handoff note;
  * - UserPromptSubmit: the offers to remember a preference or suggest a role.
- * Not installed: Stop (Codex requires JSON output there; ingrain's learning
+ * Not installed: Stop (Codex requires JSON output there; wont's learning
  * reads Claude Code transcripts) and the token saver (its Read/Bash handling
  * follows Claude Code's tools). Codex skips new hooks until the person trusts
  * them in /hooks.
@@ -200,7 +200,7 @@ export function installCodexHooks() {
     const settings = readSettings(path);
     const b = backup(path);
     mkdirSync(codexHome(), { recursive: true });
-    const description = settings.description ?? 'Lifecycle hooks (ingrain adds its own; your entries are kept).';
+    const description = settings.description ?? 'Lifecycle hooks (wont adds its own; your entries are kept).';
     writeAtomic(path, mergeHooks({ description, ...settings }, codexHookConfig()));
     return { path, backup: b };
 }

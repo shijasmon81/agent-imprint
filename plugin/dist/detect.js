@@ -24,7 +24,7 @@ const ANYWHERE = [
 /** Words that open a sentence without changing what it asks: "but", "and also", "ok so". */
 const LEAD_IN = /^((but|and|also|so|then|ok(ay)?|good|great|thanks|however|oh|hmm|well)\b[\s,.!-]*)+/i;
 const NOT_A_CORRECTION = /^(no\s+(worries|problem|thanks|thank you|need)|nope,?\s+that'?s (all|it))\b/i;
-/** A question asks; it does not instruct. "no ingrain logos?" is not a correction. */
+/** A question asks; it does not instruct. "no wont logos?" is not a correction. */
 const QUESTION = /\?\s*$|^(how|why|what|where|when|which|who|whose|can (you|we|i)|could (you|we)|would (you|it)|is (it|there|this|that)|are (there|you|we)|do (you|we)|does (it|this|that)|did (you|it)|will (it|you)|shall we)\b/i;
 /** Replies that move the conversation along but carry no instruction. */
 const ACK = /^(yes|yeah|yep|ok(ay)?|sure|done|go( ahead)?|continue|proceed|thanks?( you)?|good|great|nice|perfect|cool|fine|hi|hello|try again|do it|ok do it|fix (it|all|them)|looks good|lgtm)\b[\s.!]*$/i;

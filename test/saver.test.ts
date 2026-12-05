@@ -11,8 +11,8 @@ import { postToolHook, preToolHook, promptHook, SAVER_GUIDANCE, sessionStartHook
 import { isNarrowed, noisyKey } from '../src/learn.ts';
 import { listRules } from '../src/store.ts';
 
-process.env.INGRAIN_HOME = mkdtempSync(join(tmpdir(), 'ingrain-home-'));
-const dir = mkdtempSync(join(tmpdir(), 'ingrain-saver-'));
+process.env.WONT_HOME = mkdtempSync(join(tmpdir(), 'wont-home-'));
+const dir = mkdtempSync(join(tmpdir(), 'wont-saver-'));
 const on = (): Config => ({ ...structuredClone(DEFAULT_CONFIG), saver: { ...structuredClone(DEFAULT_CONFIG.saver), enabled: true } });
 const j = (o: object) => JSON.stringify(o);
 const parse = (s: string) => (s ? JSON.parse(s) : null);
@@ -237,7 +237,7 @@ test('config validation', () => {
   assert.throws(() => setSaverOption(c, 'capReadLines', '-5'), /non-negative/);
   assert.throws(() => setSaverOption(c, 'nope', '1'), /unknown/);
   assert.equal(setSaverOption(c, 'trimOutputs', 'off').saver.trimOutputs, false);
-  assert.ok(!existsSync(join(process.env.INGRAIN_HOME!, 'config.json')), 'validation does not write');
+  assert.ok(!existsSync(join(process.env.WONT_HOME!, 'config.json')), 'validation does not write');
 });
 
 test('output Claude Code already saved to a file is not trimmed again, but is still learned from', () => {
@@ -288,16 +288,16 @@ test('status line shows context, a /clear hint past the warning, rules and savin
   const plain = (s: string) => s.replace(/\x1b\[\d+m/g, '');
 
   writeFileSync(t, transcript('st', 3, 40_000));
-  assert.equal(plain(statusLine(db, j({ session_id: 'st', transcript_path: t, cwd: '/proj' }), cfg)), 'ingrain · ctx 40k');
+  assert.equal(plain(statusLine(db, j({ session_id: 'st', transcript_path: t, cwd: '/proj' }), cfg)), 'wont · ctx 40k');
 
   writeFileSync(t, transcript('st', 3, 312_000));
   rememberRule(db, 'use pnpm for installs');
   db.prepare(`INSERT INTO saver_events (ts, session_id, kind, saved_chars) VALUES (?, ?, ?, ?)`).run('2026-12-05', 'st', 'trimmed_output', 160_000);
   assert.equal(
     plain(statusLine(db, j({ session_id: 'st', transcript_path: t, workspace: { current_dir: '/proj' } }), cfg)),
-    'ingrain · ctx 312k, re-sent every turn · /clear keeps your progress · 1 rule · saved ~40k',
+    'wont · ctx 312k, re-sent every turn · /clear keeps your progress · 1 rule · saved ~40k',
   );
-  assert.equal(plain(statusLine(db, 'not json', cfg)), 'ingrain', 'bad input still renders');
+  assert.equal(plain(statusLine(db, 'not json', cfg)), 'wont', 'bad input still renders');
 });
 
 test('the agent is asked to offer remembering a lasting preference, once, and never for questions', () => {
@@ -310,7 +310,7 @@ test('the agent is asked to offer remembering a lasting preference, once, and ne
 
   const first = ctxOf('looks good. but never use emojis in commit messages');
   assert.match(first!, /lasting preference: "Never use emojis in commit messages"/);
-  assert.match(first!, /ingrain remember 'Never use emojis in commit messages'/, 'single quotes: the shell expands nothing');
+  assert.match(first!, /wont remember 'Never use emojis in commit messages'/, 'single quotes: the shell expands nothing');
   assert.equal(ctxOf('never use emojis in commit messages!'), undefined, 'asked once per session');
   assert.equal(ctxOf('why do we never use emojis in commits?'), undefined, 'a question is not a preference');
   assert.equal(ctxOf('add a login page'), undefined);

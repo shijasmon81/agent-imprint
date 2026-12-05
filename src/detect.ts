@@ -31,7 +31,7 @@ const LEAD_IN = /^((but|and|also|so|then|ok(ay)?|good|great|thanks|however|oh|hm
 
 const NOT_A_CORRECTION = /^(no\s+(worries|problem|thanks|thank you|need)|nope,?\s+that'?s (all|it))\b/i;
 
-/** A question asks; it does not instruct. "no ingrain logos?" is not a correction. */
+/** A question asks; it does not instruct. "no wont logos?" is not a correction. */
 const QUESTION =
   /\?\s*$|^(how|why|what|where|when|which|who|whose|can (you|we|i)|could (you|we)|would (you|it)|is (it|there|this|that)|are (there|you|we)|do (you|we)|does (it|this|that)|did (you|it)|will (it|you)|shall we)\b/i;
 

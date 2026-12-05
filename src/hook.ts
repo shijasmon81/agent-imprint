@@ -27,7 +27,7 @@ function parseInput(stdin: string): HookInput {
   }
 }
 
-export const CONTEXT_HEADER = 'Developer preferences learned by ingrain from past sessions. Follow them:';
+export const CONTEXT_HEADER = 'Developer preferences learned by wont from past sessions. Follow them:';
 export const SAVER_GUIDANCE =
   'Token saver is on: everything in this session is re-sent on every turn. Search before reading, read files in ranges, ' +
   'keep command output short, and hand broad exploration to a subagent so only its conclusion lands here.';
@@ -94,9 +94,9 @@ export function promptHook(db: Db, stdin: string, cfg: Config = loadConfig()): s
       db.prepare(`UPDATE sessions SET warned_tokens = ? WHERE session_id = ?`).run(ctx, row.session_id);
       const k = Math.round(ctx / 1000);
       const tip = s.handoff !== 'off'
-        ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: ingrain will carry a short handoff note into the fresh session.'
+        ? 'If you are switching tasks or the work is at a good checkpoint, run /clear: wont will carry a short handoff note into the fresh session.'
         : 'If you are switching tasks, consider /clear or /compact.';
-      out.systemMessage = `ingrain: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}`;
+      out.systemMessage = `wont: this session's context is ~${k}k tokens, and every turn re-sends all of it. ${tip}`;
     }
   }
   return Object.keys(out).length ? json(out) : '';

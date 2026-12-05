@@ -7,8 +7,8 @@ export const MAX_PACK_RULES = 15;
 export const MAX_RULE_CHARS = 140;
 /** Built plugin: plugin/packs/<id>.json. Source checkout: packs/<id>/pack.json. */
 export function packsDir() {
-    if (process.env.INGRAIN_PACKS_DIR)
-        return process.env.INGRAIN_PACKS_DIR;
+    if (process.env.WONT_PACKS_DIR)
+        return process.env.WONT_PACKS_DIR;
     const here = dirname(fileURLToPath(import.meta.url));
     // Running from source (src/): the built catalog in plugin/packs carries each
     // pack's procedures; the source packs/ do not, which would silently turn off

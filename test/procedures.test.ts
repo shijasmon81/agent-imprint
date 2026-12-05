@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-// No INGRAIN_PACKS_DIR: running from source must find the built catalog by itself.
-delete process.env.INGRAIN_PACKS_DIR;
-process.env.INGRAIN_HOME = mkdtempSync(join(tmpdir(), 'ingrain-proc-'));
+// No WONT_PACKS_DIR: running from source must find the built catalog by itself.
+delete process.env.WONT_PACKS_DIR;
+process.env.WONT_HOME = mkdtempSync(join(tmpdir(), 'wont-proc-'));
 
 const { openDb } = await import('../src/db.ts');
 const { DEFAULT_CONFIG } = await import('../src/config.ts');
@@ -48,7 +48,7 @@ test('new sessions are told which procedures exist, not their full text', () => 
   const db = openDb(':memory:');
   addProcedure(db, 'release', 'How we release. Use when shipping a version.', '1. **Bump.** A very specific step.');
   const ctx = JSON.parse(sessionStartHook(db, j({ session_id: 's', cwd: '/p', source: 'startup' }), cfg())).hookSpecificOutput.additionalContext;
-  assert.match(ctx, /ingrain procedure show <name>/);
+  assert.match(ctx, /wont procedure show <name>/);
   assert.match(ctx, /- release \(yours\): How we release/);
   assert.doesNotMatch(ctx, /very specific step/, 'steps are read only when needed');
 });
@@ -66,7 +66,7 @@ test('role suggestion: only for clear matches, once per session, never with a ro
   };
   const first = ctx('fix this failing test, the login throws an error')!;
   assert.match(first, /Software Engineer work/);
-  assert.match(first, /ingrain profile add software-engineer/);
+  assert.match(first, /wont profile add software-engineer/);
   assert.match(first, /bug-fix-workflow/);
   assert.equal(ctx('another failing test throws an error in checkout'), undefined, 'once per session');
   const report = '[Subagent hand-back] The text below is the final report. Hooks must be reviewed before running. Handoff of the design, usability of the page, prototype screens.';

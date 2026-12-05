@@ -1,4 +1,4 @@
-/** Kinds of behavioral evidence ingrain collects from agent sessions. */
+/** Kinds of behavioral evidence wont collects from agent sessions. */
 export type SignalKind =
   | 'correction' // the developer told the agent it got something wrong
   | 'rejection' // the developer blocked a tool call
