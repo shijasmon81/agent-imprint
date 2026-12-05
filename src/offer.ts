@@ -1,6 +1,6 @@
 import { classifyHeuristic } from './classify.ts';
 import type { Db } from './db.ts';
-import { correctionSentence } from './detect.ts';
+import { correctionSentence, isTypedPrompt } from './detect.ts';
 import { contentTokens, ruleFromCorrection, similar } from './learn.ts';
 import { suggestRole } from './procedures.ts';
 
@@ -56,7 +56,7 @@ export function rememberOffer(db: Db, prompt: string, sessionId: string | undefi
  * active: the person has already chosen.
  */
 export function roleOffer(db: Db, prompt: string, sessionId: string | undefined, activePacks: string[]): string | null {
-  if (activePacks.length) return null;
+  if (activePacks.length || !isTypedPrompt(prompt)) return null; // never react to agent reports or system text
   const pack = suggestRole(prompt);
   if (!pack) return null;
   const key = 'role:';

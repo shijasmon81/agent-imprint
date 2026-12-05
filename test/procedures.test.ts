@@ -69,6 +69,8 @@ test('role suggestion: only for clear matches, once per session, never with a ro
   assert.match(first, /ingrain profile add software-engineer/);
   assert.match(first, /bug-fix-workflow/);
   assert.equal(ctx('another failing test throws an error in checkout'), undefined, 'once per session');
+  const report = '[Subagent hand-back] The text below is the final report. Hooks must be reviewed before running. Handoff of the design, usability of the page, prototype screens.';
+  assert.equal(ctx(report, 'r9'), undefined, 'an agent report passed through the prompt hook is not the user typing');
   c.profile.packs = ['accountant'];
   assert.equal(ctx('fix this failing test, it throws an error', 'r2'), undefined, 'a role is active: they already chose');
 });

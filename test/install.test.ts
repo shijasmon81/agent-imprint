@@ -157,3 +157,42 @@ test('Homebrew\'s versioned node path is replaced by its stable link', async () 
   assert.equal(stableNode('/usr/local/bin/node'), '/usr/local/bin/node');
   assert.equal(stableNode('/nowhere/Cellar/node/25.2.1/bin/node'), '/nowhere/Cellar/node/25.2.1/bin/node', 'no stable link: keep the real path');
 });
+
+test('codex: hooks merge into ~/.codex/hooks.json beside the user\'s own, and come back out cleanly', async () => {
+  const { installCodexHooks, uninstallCodexHooks } = await import('../src/install.ts');
+  const home = mkdtempSync(join(tmpdir(), 'codex-'));
+  process.env.CODEX_HOME = home;
+  const mine = { description: 'team hooks', hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'policy.sh' }] }] } };
+  writeFileSync(join(home, 'hooks.json'), JSON.stringify(mine));
+
+  installCodexHooks();
+  const after = JSON.parse(readFileSync(join(home, 'hooks.json'), 'utf8'));
+  assert.deepEqual(Object.keys(after.hooks).sort(), ['PreToolUse', 'SessionStart', 'UserPromptSubmit']);
+  assert.match(after.hooks.SessionStart[0].hooks[0].command, /hook session-start$/);
+  assert.equal(after.hooks.Stop, undefined, 'no Stop hook: Codex requires JSON output there');
+  installCodexHooks();
+  assert.equal(JSON.parse(readFileSync(join(home, 'hooks.json'), 'utf8')).hooks.SessionStart.length, 1, 'reinstall does not duplicate');
+
+  assert.equal(uninstallCodexHooks().removed, 2);
+  assert.deepEqual(JSON.parse(readFileSync(join(home, 'hooks.json'), 'utf8')), mine);
+
+  const fresh = mkdtempSync(join(tmpdir(), 'codex-new-'));
+  process.env.CODEX_HOME = join(fresh, 'not-yet');
+  installCodexHooks();
+  assert.ok(JSON.parse(readFileSync(join(fresh, 'not-yet', 'hooks.json'), 'utf8')).hooks.UserPromptSubmit, 'creates ~/.codex when missing');
+  delete process.env.CODEX_HOME;
+});
+
+test('codex hook input (same field names as Claude Code) gets rules as additional context', async () => {
+  const { openDb } = await import('../src/db.ts');
+  const { sessionStartHook } = await import('../src/hook.ts');
+  const { rememberRule } = await import('../src/store.ts');
+  const { DEFAULT_CONFIG } = await import('../src/config.ts');
+  const db = openDb(':memory:');
+  rememberRule(db, 'use pnpm for installs');
+  // As documented for Codex: session_id, transcript_path (may be null), cwd, hook_event_name, model, source.
+  const input = { session_id: 'thr_1', transcript_path: null, cwd: '/w', hook_event_name: 'SessionStart', model: 'gpt-x', source: 'startup' };
+  const out = JSON.parse(sessionStartHook(db, JSON.stringify(input), structuredClone(DEFAULT_CONFIG)));
+  assert.equal(out.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(out.hookSpecificOutput.additionalContext, /- Use pnpm for installs/);
+});

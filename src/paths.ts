@@ -44,3 +44,8 @@ export function dbPath(): string {
 export function claudeHome(): string {
   return process.env.INGRAIN_CLAUDE_HOME ?? join(homedir(), '.claude');
 }
+
+/** Codex's home folder (its hooks.json lives here). Codex honours CODEX_HOME too. */
+export function codexHome(): string {
+  return process.env.CODEX_HOME ?? join(homedir(), '.codex');
+}

@@ -1,7 +1,7 @@
-import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HookName } from './hook.ts';
-import { claudeHome } from './paths.ts';
+import { claudeHome, codexHome } from './paths.ts';
 
 type HookEntry = { matcher?: string; hooks: { type: 'command'; command: string; timeout?: number }[] };
 type Settings = { hooks?: Record<string, HookEntry[]>; [k: string]: unknown };
@@ -190,4 +190,41 @@ export function removeStatusLine(): { path: string; removed: boolean; backup: st
   const { statusLine: _, ...rest } = settings;
   writeAtomic(path, rest);
   return { path, removed: true, backup: b };
+}
+
+/**
+ * Codex runs the same kind of lifecycle hooks, with the same input fields and
+ * the same way of adding context, so ingrain's handlers work unchanged for:
+ * - SessionStart: approved rules, procedures and the handoff note;
+ * - UserPromptSubmit: the offers to remember a preference or suggest a role.
+ * Not installed: Stop (Codex requires JSON output there; ingrain's learning
+ * reads Claude Code transcripts) and the token saver (its Read/Bash handling
+ * follows Claude Code's tools). Codex skips new hooks until the person trusts
+ * them in /hooks.
+ */
+export function codexHookConfig(): Record<string, HookEntry[]> {
+  return { SessionStart: [entry('session-start')], UserPromptSubmit: [entry('prompt')] };
+}
+
+function codexHooksPath(): string {
+  return join(codexHome(), 'hooks.json');
+}
+
+export function installCodexHooks(): { path: string; backup: string | null } {
+  const path = codexHooksPath();
+  const settings = readSettings(path);
+  const b = backup(path);
+  mkdirSync(codexHome(), { recursive: true });
+  const description = settings.description ?? 'Lifecycle hooks (ingrain adds its own; your entries are kept).';
+  writeAtomic(path, mergeHooks({ description, ...settings }, codexHookConfig()));
+  return { path, backup: b };
+}
+
+export function uninstallCodexHooks(): { path: string; removed: number; backup: string | null } {
+  const path = codexHooksPath();
+  const { settings, removed } = removeHooks(readSettings(path));
+  if (!removed) return { path, removed, backup: null };
+  const b = backup(path);
+  writeAtomic(path, settings);
+  return { path, removed, backup: b };
 }

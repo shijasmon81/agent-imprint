@@ -62,8 +62,19 @@ export function sentences(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Text the agent passes through the prompt hook that the person did not type:
+ * subagent reports, background-task notices, system wrappers.
+ */
+const NOT_TYPED = /\[Subagent hand-back\]|<agent-message|<system-reminder|<task-notification|<local-command|<command-(name|message)>/;
+
 function isPrompt(text: string): boolean {
-  return !!text && text.length <= MAX_PROMPT && !text.startsWith('<'); // '<': slash commands, system wrappers
+  return !!text && text.length <= MAX_PROMPT && !text.startsWith('<') && !NOT_TYPED.test(text); // '<': slash commands, system wrappers
+}
+
+/** Whether this prompt is something the person typed, short enough to be an instruction. */
+export function isTypedPrompt(raw: string): boolean {
+  return isPrompt(cleanPrompt(raw));
 }
 
 /** The first sentence that corrects the agent or states a standing instruction, if any. */

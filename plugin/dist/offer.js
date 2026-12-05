@@ -1,5 +1,5 @@
 import { classifyHeuristic } from './classify.js';
-import { correctionSentence } from './detect.js';
+import { correctionSentence, isTypedPrompt } from './detect.js';
 import { contentTokens, ruleFromCorrection, similar } from './learn.js';
 import { suggestRole } from './procedures.js';
 /** Single-quote for a POSIX shell: nothing inside is expanded ($HOME, `cmd`, $(cmd)). */
@@ -43,8 +43,8 @@ export function rememberOffer(db, prompt, sessionId) {
  * active: the person has already chosen.
  */
 export function roleOffer(db, prompt, sessionId, activePacks) {
-    if (activePacks.length)
-        return null;
+    if (activePacks.length || !isTypedPrompt(prompt))
+        return null; // never react to agent reports or system text
     const pack = suggestRole(prompt);
     if (!pack)
         return null;

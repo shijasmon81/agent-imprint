@@ -134,14 +134,29 @@ ingrain keeps step-by-step procedures for the work you do: 40 from the role pack
 - **`/ingrain:procedure`** saves your own, for example "how we release this project". It drafts the steps with you, asks you to confirm, and saves them for one project or everywhere. New sessions are told which procedures exist (names only, so it costs a few lines) and the agent reads one when a task matches.
 - **Role suggestions.** With no role chosen, when a message clearly describes one role's work (fixing a failing test, reconciling a bank statement), the agent mentions that role once per session, with the command to turn it on. Ordinary messages suggest nothing. `ingrain ask off` stops these suggestions and the offers to remember preferences.
 
-## Codex, Cursor and other agents
+## Codex, Cursor and other agents (base support)
 
-`ingrain export` takes what ingrain knows about how you work to other agents:
+Claude Code gets everything. Codex and Cursor get your rules and procedures today; the rest is listed below as work to do.
 
-- **`AGENTS.md`**, read by Codex and Cursor: ingrain writes your approved rules and your own procedures into a marked section. Everything else in the file (your team's text) is left exactly as it is, and re-running replaces only that section.
-- **`.cursor/rules/ingrain.mdc`**: a Cursor rule with `alwaysApply: true`, so it is used on every request.
+| | Claude Code | Codex | Cursor |
+|---|---|---|---|
+| Your rules and procedures | ✓ hooks | ✓ hooks (`ingrain install codex --write`) and `AGENTS.md` | ✓ `.cursor/rules/ingrain.mdc` and `AGENTS.md` |
+| "Remember this?" and role suggestions | ✓ | ✓ | – |
+| `/ingrain:remember`, `/ingrain:guide` | ✓ | – (use `ingrain remember`, `ingrain procedure show`) | – (same) |
+| Token audit, learning from sessions, handoff notes, context warnings | ✓ | – | – |
+| Token saver (capped reads, trimmed output) | ✓ | – | – |
 
-Re-run it after you approve or remember new rules; `--dry-run` shows what would be written, `--remove` takes it all back out. Learning, the token saver and handoff notes need Claude Code for now.
+**Codex:** `ingrain install codex --write` adds two hooks to `~/.codex/hooks.json` (your own hooks are kept): new sessions start with your approved rules and procedures, and the agent can offer to remember a preference. Codex runs a new hook only after you trust it: open `/hooks` in Codex once and trust the two ingrain hooks. Undo: `ingrain uninstall codex`.
+
+**Cursor and anything that reads `AGENTS.md`:** `ingrain export` writes your approved rules and your own procedures into a marked section of `AGENTS.md` (Codex and Cursor both read it; the rest of the file is left exactly as it is) and into `.cursor/rules/ingrain.mdc`, a Cursor rule with `alwaysApply: true`. Re-run it after you approve or remember new rules; `--dry-run` previews, `--remove` takes it back out.
+
+**Areas to improve**
+
+- **Codex transcripts:** the token audit, learning and handoff notes read session transcripts. Codex documents that its transcript format "isn't a stable interface", so ingrain does not parse it yet. Next step: a Codex adapter beside `src/adapters/claude-code.ts`, tested against real Codex sessions.
+- **Codex token saver:** Codex's `PreToolUse`/`PostToolUse` can rewrite a command or replace its output, so capped output and repeated-read blocking are possible, but its tools differ from Claude Code's (no separate Read tool). Needs its own design and real-session testing.
+- **Codex skills:** Codex has plugins of its own (`.codex-plugin/plugin.json`); packaging `/ingrain:remember` and `/ingrain:guide` as a Codex plugin would make them first-class there.
+- **Cursor hooks:** Cursor has hooks, but its public hooks page could not be verified (it redirects off cursor.com), and reports say its prompt hook can only allow or block, not add context. Rule files are the reliable path until that is confirmed.
+- **Not tested on a real Codex or Cursor install yet.** The Codex hooks follow OpenAI's documented input and output fields and are covered by tests with that input; please report anything that behaves differently.
 
 ## Handoff notes
 

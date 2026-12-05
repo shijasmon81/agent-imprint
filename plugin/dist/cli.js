@@ -9,7 +9,7 @@ import { DEFAULT_CONFIG, hooksEnabled, loadConfig, saveConfig, setSaverOption } 
 import { openDb } from './db.js';
 import { handoffFor, previousSession } from './handoff.js';
 import { HOOKS } from './hook.js';
-import { claudeHookConfig, installClaudeHooks, installedHooks, installStatusLine, pluginStatus, removeStatusLine, uninstallClaudeHooks, } from './install.js';
+import { claudeHookConfig, codexHookConfig, installClaudeHooks, installCodexHooks, installedHooks, installStatusLine, pluginStatus, removeStatusLine, uninstallClaudeHooks, uninstallCodexHooks, } from './install.js';
 import { statusLine } from './statusline.js';
 import { addProcedure, availableProcedures, findProcedure, ownProcedures, removeProcedure } from './procedures.js';
 import { agentsBlock, cursorRule, removeBlock, upsertBlock } from './export.js';
@@ -62,9 +62,10 @@ Token saver (off by default):
   ingrain saver reset              Restore default settings
   ingrain tokens [--days N]        Where your tokens went, and what the saver saved
   ingrain handoff                  Print the handoff note for this project's last session
-  ingrain install claude-code [--write]
-                                   Print (or write) the Claude Code hook config
-  ingrain uninstall claude-code    Remove ingrain's hooks (your other settings are kept)
+  ingrain install claude-code|codex [--write]
+                                   Print (or write) the hook config (codex: rules, procedures and offers)
+  ingrain uninstall claude-code|codex
+                                   Remove ingrain's hooks (your other settings are kept)
   ingrain disable | enable         Kill switch: hooks do nothing while disabled
   ingrain doctor                   Check the install and time each hook
   ingrain debug on|off             Log the shape of each hook call (no contents)
@@ -393,8 +394,22 @@ async function main() {
             return;
         }
         case 'install': {
+            if (rest[0] === 'codex') {
+                if (!values.write) {
+                    console.log('Add this to ~/.codex/hooks.json (or rerun with --write):\n');
+                    return console.log(JSON.stringify({ hooks: codexHookConfig() }, null, 2));
+                }
+                const { path, backup } = installCodexHooks();
+                console.log(`Codex hooks written to ${path}${backup ? `\nBackup of the previous file: ${backup}` : ''}`);
+                console.log('Next: in Codex, open /hooks and trust the two ingrain hooks. Codex skips new hooks until you do.');
+                console.log('Codex then starts each session with your approved rules and procedures. Undo: ingrain uninstall codex');
+                return;
+            }
+            if (rest[0] === 'cursor') {
+                return console.log('Cursor reads rule files rather than ingrain hooks for now. Run: ingrain export cursor   (and ingrain export agents for AGENTS.md)');
+            }
             if (rest[0] !== 'claude-code')
-                fail('supported targets: claude-code');
+                fail('supported targets: claude-code, codex, cursor');
             if (!values.write) {
                 console.log('Add this to ~/.claude/settings.json (or rerun with --write):\n');
                 return console.log(JSON.stringify({ hooks: claudeHookConfig() }, null, 2));
@@ -405,8 +420,12 @@ async function main() {
             return;
         }
         case 'uninstall': {
+            if (rest[0] === 'codex') {
+                const r = uninstallCodexHooks();
+                return console.log(r.removed ? `Removed ${r.removed} ingrain hook(s) from ${r.path}. Your other hooks are unchanged.` : `No ingrain hooks in ${r.path}. Nothing changed.`);
+            }
             if (rest[0] !== 'claude-code')
-                fail('supported targets: claude-code');
+                fail('supported targets: claude-code, codex');
             const r = uninstallClaudeHooks();
             if (!r.removed)
                 return console.log(`No ingrain hooks found in ${r.path}. Nothing changed.`);
