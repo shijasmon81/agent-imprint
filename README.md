@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo-wordmark.svg" alt="imprint" width="330"></p>
+
 # agent-imprint
 
 **Your AI agent learns how you work, and stops wasting tokens on its own context.**
