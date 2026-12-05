@@ -141,12 +141,19 @@ export function installedHooks() {
     }
     return { path, events, missingScripts: [...missing] };
 }
-/** The status line command, pointing at this install's CLI so it works without wont on PATH. */
-export function statusLineCommand() {
-    return `"${stableNode()}" --no-warnings "${process.argv[1]}" statusline`;
+/**
+ * The status line command, pointing at this install's CLI so it works without
+ * wont on PATH. A plugin install lives in a versioned folder
+ * (.../plugins/cache/wont/wont/1.0.0-beta.1/dist/cli.js) that changes with every
+ * update, so then the command picks the newest installed copy at run time.
+ */
+export function statusLineCommand(script = process.argv[1]) {
+    const plugin = /^(.*\/plugins\/cache\/[^/]+\/[^/]+)\/[^/]+\/dist\/cli\.js$/.exec(script);
+    const cli = plugin ? `$(ls -td "${plugin[1]}"/*/dist/cli.js 2>/dev/null | head -1)` : script;
+    return `"${stableNode()}" --no-warnings "${cli}" statusline`;
 }
-/** Only wont's own command: `"<node>" --no-warnings "<.../wont or .../cli.js>" statusline`. */
-const WONT_STATUS_LINE = /--no-warnings "[^"]*(?:\/wont|\/cli\.js)" statusline$/;
+/** Only wont's own command: `"<node>" --no-warnings "<.../wont, .../cli.js or the newest plugin copy>" statusline`. */
+const WONT_STATUS_LINE = /--no-warnings "(?:[^"]*(?:\/wont|\/cli\.js)|\$\(ls -td "[^"]*"\/\*\/dist\/cli\.js 2>\/dev\/null \| head -1\))" statusline$/;
 const isWontStatusLine = (v) => {
     if (!v || typeof v !== 'object')
         return false;

@@ -208,3 +208,16 @@ test('data from the ingrain name moves to wont too, database renamed', async () 
   assert.equal(readFileSync(join(root, '.wont', 'wont.db'), 'utf8'), 'db');
   assert.ok(!existsSync(legacy));
 });
+
+test('status line from a plugin install survives plugin updates (no version in the path)', async () => {
+  const { statusLineCommand, installStatusLine, removeStatusLine } = await import('../src/install.ts');
+  const cmd = statusLineCommand('/Users/x/.claude/plugins/cache/wont/wont/1.0.0-beta.1/dist/cli.js');
+  assert.doesNotMatch(cmd, /1\.0\.0-beta\.1/);
+  assert.match(cmd, /\$\(ls -td "\/Users\/x\/\.claude\/plugins\/cache\/wont\/wont"\/\*\/dist\/cli\.js 2>\/dev\/null \| head -1\)/);
+  assert.equal(statusLineCommand('/opt/homebrew/bin/wont').includes('"/opt/homebrew/bin/wont"'), true, 'a linked CLI keeps its path');
+
+  const home = claudeHomeWith(JSON.stringify({ statusLine: { type: 'command', command: cmd, padding: 0 } }));
+  assert.equal(removeStatusLine().removed, true, 'the plugin form is recognised as ours');
+  installStatusLine();
+  assert.ok(read(home).statusLine);
+});

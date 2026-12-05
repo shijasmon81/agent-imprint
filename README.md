@@ -6,6 +6,8 @@
 
 *wont* (noun, rhymes with "want"): a person's habitual way of doing things, as in "she rose early, as was her wont". Not "won't".
 
+**Works with:** Claude Code (everything), Codex (your rules, procedures and "remember this?" via hooks), Cursor and any agent that reads `AGENTS.md` (your rules and procedures via `wont export`). See [Codex, Cursor and other agents](#codex-cursor-and-other-agents-base-support).
+
 wont learns your standards from what you do, not what you write down, and teaches them to your AI agents.
 
 No hand-written `CLAUDE.md` / `AGENTS.md`. wont watches how you work with coding agents
@@ -45,6 +47,19 @@ For the `wont` command in your own terminal, from a clone: `npm install && npm r
 Hooks never block your session: any error is swallowed. `wont doctor` checks the install.
 
 ## First run
+
+Inside Claude Code, after installing the plugin and starting a new session:
+
+```
+/wont:tokens                      where your tokens went over the last 30 days
+/wont:saver on                    turn on the token saver
+/wont:remember use pnpm, not npm  teach a rule; new sessions start with it
+```
+
+Then ask Claude to run `wont statusline install` to see the context size of every session in the status bar
+(it never replaces a status line you already have).
+
+From a terminal (needs the `wont` command, see Install):
 
 ```sh
 wont init                 # scan past sessions, list candidate rules (one-off tasks are hidden)

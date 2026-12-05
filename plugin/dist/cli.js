@@ -288,8 +288,10 @@ async function main() {
                 cfg = { ...cfg, saver: { ...cfg.saver, enabled: sub === 'on' } };
                 saveConfig(cfg);
                 console.log(`Token saver ${sub === 'on' ? 'ON' : 'OFF'}.`);
-                if (sub === 'on')
-                    console.log('Make sure the hooks are installed: wont install claude-code --write');
+                // Plugin users already have the hooks; installing them again would run every hook twice.
+                if (sub === 'on' && !pluginStatus()?.enabled && !installedHooks().events.length) {
+                    console.log('The hooks are not installed yet: install the wont plugin, or run wont install claude-code --write');
+                }
                 return;
             }
             if (sub === 'set') {
