@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node --no-warnings
-import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ingrainHome } from './paths.js';
 import { getPack, listPacks, syncPacks } from './profile.js';
@@ -11,9 +11,10 @@ import { handoffFor, previousSession } from './handoff.js';
 import { HOOKS } from './hook.js';
 import { claudeHookConfig, installClaudeHooks, installedHooks, installStatusLine, pluginStatus, removeStatusLine, uninstallClaudeHooks, } from './install.js';
 import { statusLine } from './statusline.js';
-import { addProcedure, availableProcedures, findProcedure, removeProcedure } from './procedures.js';
+import { addProcedure, availableProcedures, findProcedure, ownProcedures, removeProcedure } from './procedures.js';
+import { agentsBlock, cursorRule, removeBlock, upsertBlock } from './export.js';
 import { collectStats } from './stats.js';
-import { editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, scan, setRuleKind, setRuleStatus, } from './store.js';
+import { editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, rulesForProject, scan, setRuleKind, setRuleStatus, } from './store.js';
 const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
 
 Usage:
@@ -24,6 +25,8 @@ Usage:
   ingrain show <id>                Show a rule, why it was classified, and its evidence
   ingrain remember <rule> [--project <path>]
                                    Teach a rule directly; approved at once
+  ingrain export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]
+                                   Write your rules to AGENTS.md (Codex, Cursor) and a Cursor rule file
   ingrain ask on|off               Let the agent offer to remember a preference or suggest a role (default on)
   ingrain procedure list [--all]   Step-by-step procedures: yours and your roles' (--all: every role's)
   ingrain procedure show <name>    Print one procedure's steps
@@ -133,6 +136,8 @@ async function main() {
             force: { type: 'boolean', default: false },
             description: { type: 'string' },
             file: { type: 'string' },
+            remove: { type: 'boolean', default: false },
+            'dry-run': { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h' },
         },
     });
@@ -494,6 +499,62 @@ async function main() {
                 return console.log(n ? `Removed ${n} procedure(s) named "${rest[1]}".` : `None of your procedures is named "${rest[1] ?? ''}".`);
             }
             return fail('usage: ingrain procedure list [--all] | show <name> | add <name> --description "..." | remove <name>');
+        }
+        case 'export': {
+            const target = rest[0] ?? 'all';
+            if (!['all', 'agents', 'cursor'].includes(target))
+                fail('usage: ingrain export [all|agents|cursor] [--project <path>] [--dry-run] [--remove]');
+            const dir = values.project ?? process.cwd();
+            const agentsPath = join(dir, 'AGENTS.md');
+            const cursorPath = join(dir, '.cursor', 'rules', 'ingrain.mdc');
+            const doAgents = target !== 'cursor';
+            const doCursor = target !== 'agents';
+            if (values.remove) {
+                if (doAgents && existsSync(agentsPath)) {
+                    const before = readFileSync(agentsPath, 'utf8');
+                    const after = removeBlock(before);
+                    if (after !== before) {
+                        if (after.trim())
+                            writeFileSync(agentsPath, after);
+                        else
+                            rmSync(agentsPath);
+                        console.log(`Removed ingrain's section from ${agentsPath}.`);
+                    }
+                }
+                if (doCursor && existsSync(cursorPath)) {
+                    rmSync(cursorPath);
+                    console.log(`Removed ${cursorPath}.`);
+                }
+                return;
+            }
+            const cfg = loadConfig();
+            const db = openDb();
+            const content = {
+                rules: rulesForProject(db, dir, 100, cfg.profile.mode).map((r) => r.text),
+                procedures: ownProcedures(db, dir),
+            };
+            if (!content.rules.length && !content.procedures.length) {
+                return console.log('Nothing to export yet: no approved rules or procedures of your own apply here. Add one with /ingrain:remember.');
+            }
+            const summary = `${content.rules.length} rule(s), ${content.procedures.length} procedure(s)`;
+            if (values['dry-run']) {
+                if (doAgents)
+                    console.log(`--- ${agentsPath} (ingrain section) ---\n${agentsBlock(content)}\n`);
+                if (doCursor)
+                    console.log(`--- ${cursorPath} ---\n${cursorRule(content)}`);
+                return;
+            }
+            if (doAgents) {
+                writeFileSync(agentsPath, upsertBlock(existsSync(agentsPath) ? readFileSync(agentsPath, 'utf8') : null, agentsBlock(content)));
+                console.log(`AGENTS.md (read by Codex and Cursor): ${summary} in ingrain's section of ${agentsPath}. Your own text in it is untouched.`);
+            }
+            if (doCursor) {
+                mkdirSync(dirname(cursorPath), { recursive: true });
+                writeFileSync(cursorPath, cursorRule(content));
+                console.log(`Cursor rule (applies to every request): ${cursorPath}`);
+            }
+            console.log('Rerun after changing rules. Undo: ingrain export --remove');
+            return;
         }
         case 'ask': {
             const cfg = loadConfig();

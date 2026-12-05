@@ -123,6 +123,7 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 | `profile list\|set\|add\|remove\|show\|mode` | Role packs |
 | `procedure list [--all]` / `show <name>` | Step-by-step procedures: yours and your roles' (`--all`: every role's) |
 | `procedure add <name> --description "..." [--project <path>] < steps.md` / `remove <name>` | Save your own procedure, e.g. how this project releases |
+| `export [all\|agents\|cursor] [--project <path>] [--dry-run] [--remove]` | Write your approved rules and own procedures for Codex and Cursor (see below) |
 | `disable` / `enable` / `doctor` / `debug on\|off` | Safety and diagnostics |
 
 ## Guidance while you work
@@ -132,6 +133,15 @@ ingrain keeps step-by-step procedures for the work you do: 40 from the role pack
 - **`/ingrain:guide`** picks the procedure that fits what you are doing and shows it as a checklist that updates as the work moves: `✓ Reproduce · ✓ Root cause · → Fix · ☐ Prove it · ☐ Report`. A step that does not apply is marked `–` with a reason, never skipped silently.
 - **`/ingrain:procedure`** saves your own, for example "how we release this project". It drafts the steps with you, asks you to confirm, and saves them for one project or everywhere. New sessions are told which procedures exist (names only, so it costs a few lines) and the agent reads one when a task matches.
 - **Role suggestions.** With no role chosen, when a message clearly describes one role's work (fixing a failing test, reconciling a bank statement), the agent mentions that role once per session, with the command to turn it on. Ordinary messages suggest nothing. `ingrain ask off` stops these suggestions and the offers to remember preferences.
+
+## Codex, Cursor and other agents
+
+`ingrain export` takes what ingrain knows about how you work to other agents:
+
+- **`AGENTS.md`**, read by Codex and Cursor: ingrain writes your approved rules and your own procedures into a marked section. Everything else in the file (your team's text) is left exactly as it is, and re-running replaces only that section.
+- **`.cursor/rules/ingrain.mdc`**: a Cursor rule with `alwaysApply: true`, so it is used on every request.
+
+Re-run it after you approve or remember new rules; `--dry-run` shows what would be written, `--remove` takes it all back out. Learning, the token saver and handoff notes need Claude Code for now.
 
 ## Handoff notes
 
