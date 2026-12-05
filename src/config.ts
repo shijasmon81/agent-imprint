@@ -37,7 +37,10 @@ export interface Config {
   enabled: boolean;
   saver: SaverConfig;
   profile: ProfileConfig;
-  /** When a message sounds like a lasting preference, have the agent ask once whether to remember it. */
+  /**
+   * Let the agent offer things once per session: to remember a message that sounds like a
+   * lasting preference, and to turn on a role whose work the message clearly describes.
+   */
   askToRemember: boolean;
 }
 

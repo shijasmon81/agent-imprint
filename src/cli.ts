@@ -485,13 +485,13 @@ async function main() {
     case 'ask': {
       const cfg = loadConfig();
       if (rest[0] !== 'on' && rest[0] !== 'off') {
-        return console.log(`Ask to remember: ${cfg.askToRemember ? 'ON' : 'OFF'}   (ingrain ask on|off)`);
+        return console.log(`Ask to remember and suggest roles: ${cfg.askToRemember ? 'ON' : 'OFF'}   (ingrain ask on|off)`);
       }
       saveConfig({ ...cfg, askToRemember: rest[0] === 'on' });
       return console.log(
         rest[0] === 'on'
-          ? 'When a message sounds like a lasting preference, the agent will ask once whether to remember it.'
-          : 'The agent will no longer offer to remember preferences. /ingrain:remember still works.',
+          ? 'When a message sounds like a lasting preference, the agent asks once whether to remember it, and when your work clearly fits a role you have not turned on, it mentions that role once.'
+          : 'The agent will no longer offer to remember preferences or suggest roles. /ingrain:remember and /ingrain:guide still work.',
       );
     }
 
