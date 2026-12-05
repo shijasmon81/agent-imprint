@@ -10,14 +10,14 @@ import { installClaudeHooks, installedHooks, uninstallClaudeHooks } from '../src
 const USER_SETTINGS = { attribution: { commit: '', pr: '' }, includeCoAuthoredBy: false, theme: 'dark' };
 
 function claudeHomeWith(content: string | null): string {
-  const home = mkdtempSync(join(tmpdir(), 'imprint-claude-'));
+  const home = mkdtempSync(join(tmpdir(), 'ingrain-claude-'));
   if (content !== null) writeFileSync(join(home, 'settings.json'), content);
-  process.env.IMPRINT_CLAUDE_HOME = home;
+  process.env.INGRAIN_CLAUDE_HOME = home;
   return home;
 }
 
 const read = (home: string) => JSON.parse(readFileSync(join(home, 'settings.json'), 'utf8'));
-const backups = (home: string) => readdirSync(home).filter((f) => f.includes('imprint-backup'));
+const backups = (home: string) => readdirSync(home).filter((f) => f.includes('ingrain-backup'));
 
 test('install then uninstall gives back exactly the original settings', () => {
   const home = claudeHomeWith(JSON.stringify(USER_SETTINGS, null, 2));
@@ -69,17 +69,17 @@ test('no settings file yet: install creates one, uninstall leaves an empty objec
 });
 
 test('doctor-style check spots hooks pointing at a deleted install', () => {
-  const ghost = { hooks: [{ type: 'command', command: '"/usr/bin/node" --no-warnings "/gone/imprint/dist/cli.js" hook stop' }] };
+  const ghost = { hooks: [{ type: 'command', command: '"/usr/bin/node" --no-warnings "/gone/ingrain/dist/cli.js" hook stop' }] };
   claudeHomeWith(JSON.stringify({ hooks: { Stop: [ghost] } }));
-  assert.deepEqual(installedHooks().missingScripts, ['/gone/imprint/dist/cli.js']);
+  assert.deepEqual(installedHooks().missingScripts, ['/gone/ingrain/dist/cli.js']);
 });
 
-test('kill switch: a disabled imprint prints nothing, even with the saver on', () => {
-  const home = mkdtempSync(join(tmpdir(), 'imprint-kill-'));
+test('kill switch: a disabled ingrain prints nothing, even with the saver on', () => {
+  const home = mkdtempSync(join(tmpdir(), 'ingrain-kill-'));
   const cli = join(import.meta.dirname, '..', 'src', 'cli.ts');
   const run = (args: string[], input = '', env: Record<string, string> = {}) =>
     execFileSync(process.execPath, ['--no-warnings', cli, ...args], {
-      input, env: { ...process.env, IMPRINT_HOME: home, ...env }, encoding: 'utf8',
+      input, env: { ...process.env, INGRAIN_HOME: home, ...env }, encoding: 'utf8',
     });
   const big = join(home, 'big.txt');
   writeFileSync(big, 'line\n'.repeat(50_000));
@@ -87,10 +87,32 @@ test('kill switch: a disabled imprint prints nothing, even with the saver on', (
 
   run(['saver', 'on']);
   assert.match(run(['hook', 'pre-tool'], call), /updatedInput/, 'enabled: saver acts');
-  assert.equal(run(['hook', 'pre-tool'], call, { IMPRINT_DISABLE: '1' }), '', 'env kill switch');
+  assert.equal(run(['hook', 'pre-tool'], call, { INGRAIN_DISABLE: '1' }), '', 'env kill switch');
   run(['disable']);
   assert.equal(run(['hook', 'pre-tool'], call), '', 'config kill switch');
   run(['enable']);
   assert.match(run(['hook', 'pre-tool'], call), /updatedInput/);
   assert.equal(run(['hook', 'pre-tool'], 'not json at all'), '', 'garbage input: silent, exit 0');
+});
+
+test('data from the imprint name moves to ingrain once, and never overwrites', async () => {
+  const { migrateLegacyHome } = await import('../src/paths.ts');
+  const { existsSync, mkdirSync } = await import('node:fs');
+  const root = mkdtempSync(join(tmpdir(), 'ingrain-migrate-'));
+  const legacy = join(root, '.imprint');
+  const home = join(root, '.ingrain');
+  mkdirSync(legacy);
+  writeFileSync(join(legacy, 'imprint.db'), 'db');
+  writeFileSync(join(legacy, 'imprint.db-wal'), 'wal');
+  writeFileSync(join(legacy, 'config.json'), '{}');
+
+  assert.equal(migrateLegacyHome(legacy, home), true);
+  assert.equal(readFileSync(join(home, 'ingrain.db'), 'utf8'), 'db');
+  assert.equal(readFileSync(join(home, 'ingrain.db-wal'), 'utf8'), 'wal');
+  assert.ok(existsSync(join(home, 'config.json')));
+  assert.ok(!existsSync(legacy));
+
+  mkdirSync(legacy);
+  assert.equal(migrateLegacyHome(legacy, home), false, 'an existing ingrain folder is never overwritten');
+  assert.ok(existsSync(legacy));
 });

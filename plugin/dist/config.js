@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { imprintHome } from './paths.js';
+import { ingrainHome } from './paths.js';
 export const DEFAULT_CONFIG = {
     enabled: true,
     profile: { packs: [], mode: 'pack+learn' },
@@ -16,9 +16,9 @@ export const DEFAULT_CONFIG = {
         trimKeepChars: 5_000,
         contextWarnTokens: 150_000,
         contextWarnStep: 100_000,
-        handoff: 'clear',
+        handoff: 'always',
         handoffMaxAgeHours: 12,
-        handoffMinTokens: 50_000,
+        handoffMinTokens: 10_000,
     },
 };
 const ENUMS = {
@@ -26,7 +26,7 @@ const ENUMS = {
     handoff: ['clear', 'always', 'off'],
 };
 export function configPath() {
-    return join(imprintHome(), 'config.json');
+    return join(ingrainHome(), 'config.json');
 }
 export function loadConfig() {
     try {
@@ -41,9 +41,9 @@ export function loadConfig() {
         return structuredClone(DEFAULT_CONFIG);
     }
 }
-/** Hooks run only when enabled in config and not disabled by IMPRINT_DISABLE=1. */
+/** Hooks run only when enabled in config and not disabled by INGRAIN_DISABLE=1. */
 export function hooksEnabled(cfg) {
-    return cfg.enabled && process.env.IMPRINT_DISABLE !== '1';
+    return cfg.enabled && process.env.INGRAIN_DISABLE !== '1';
 }
 /**
  * Store only what differs from the defaults, so improved defaults in a new

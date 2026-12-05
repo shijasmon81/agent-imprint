@@ -1,10 +1,12 @@
-# agent-imprint
+<p align="center"><img src="assets/logo-wordmark.svg" alt="ingrain" width="330"></p>
+
+# ingrain
 
 **Your AI agent learns how you work, and stops wasting tokens on its own context.**
 
-imprint learns your standards from what you do, not what you write down, and teaches them to your AI agents.
+ingrain learns your standards from what you do, not what you write down, and teaches them to your AI agents.
 
-No hand-written `CLAUDE.md` / `AGENTS.md`. imprint watches how you work with coding agents
+No hand-written `CLAUDE.md` / `AGENTS.md`. ingrain watches how you work with coding agents
 (corrections you make, tool calls you block, edits you change) and turns repeated behavior into
 rules. You approve them, and every new session starts with them.
 
@@ -12,7 +14,7 @@ rules. You approve them, and every new session starts with them.
 observe → learn rule → you approve → inject → measure
 ```
 
-- **Local-first.** Everything stays in `~/.imprint/imprint.db`. No telemetry, no network calls.
+- **Local-first.** Everything stays in `~/.ingrain/ingrain.db`. No telemetry, no network calls.
 - **Transparent.** Every rule shows the evidence behind it. Nothing is injected without your approval.
 - **Cheap.** Detection is heuristic (no LLM). Injection only sends approved rules for the current project.
 
@@ -21,37 +23,37 @@ observe → learn rule → you approve → inject → measure
 **Claude Code (plugin):** in a session, run
 
 ```
-/plugin install imprint --marketplace shijasmon81/agent-imprint
+/plugin install ingrain --marketplace shijasmon81/ingrain
 ```
 
 or from a terminal:
 ```sh
-claude plugin marketplace add shijasmon81/agent-imprint
-claude plugin install imprint@imprint
+claude plugin marketplace add shijasmon81/ingrain
+claude plugin install ingrain@ingrain
 ```
-Then start a new session. `/imprint:status`, `/imprint:tokens`, `/imprint:rules` and `/imprint:saver` are available,
-and the agent can run `imprint` while the plugin is enabled. Requires Node 22.13+.
+Then start a new session. `/ingrain:status`, `/ingrain:tokens`, `/ingrain:rules` and `/ingrain:saver` are available,
+and the agent can run `ingrain` while the plugin is enabled. Requires Node 22.13+.
 
-For the `imprint` command in your own terminal, from a clone: `npm install && npm run build && npm link`.
+For the `ingrain` command in your own terminal, from a clone: `npm install && npm run build && npm link`.
 
-**Without the plugin system:** `imprint install claude-code --write` adds the hooks to `~/.claude/settings.json`
-(timestamped backup first; `imprint uninstall claude-code` removes only imprint's hooks).
+**Without the plugin system:** `ingrain install claude-code --write` adds the hooks to `~/.claude/settings.json`
+(timestamped backup first; `ingrain uninstall claude-code` removes only ingrain's hooks).
 
-**Safety:** `imprint disable` turns every hook into a no-op instantly; `IMPRINT_DISABLE=1` does the same per shell.
-Hooks never block your session: any error is swallowed. `imprint doctor` checks the install.
+**Safety:** `ingrain disable` turns every hook into a no-op instantly; `INGRAIN_DISABLE=1` does the same per shell.
+Hooks never block your session: any error is swallowed. `ingrain doctor` checks the install.
 
 ## First run
 
 ```sh
-imprint init                 # scan past sessions, list candidate rules (one-off tasks are hidden)
-imprint show 3               # the evidence and reasoning behind rule #3
-imprint approve 3 5          # approve the ones that are really you
-imprint classify --llm       # optional: Claude reviews undecided rules (needs ANTHROPIC_API_KEY)
+ingrain init                 # scan past sessions, list candidate rules (one-off tasks are hidden)
+ingrain show 3               # the evidence and reasoning behind rule #3
+ingrain approve 3 5          # approve the ones that are really you
+ingrain classify --llm       # optional: Claude reviews undecided rules (needs ANTHROPIC_API_KEY)
 ```
 
 ## Role packs
 
-A ready-made starting point for a job, so imprint is useful on day one: 19 roles across engineering, data, product, design, business, finance, sales, support, people, research and education. Each pack has up to 15 short
+A ready-made starting point for a job, so ingrain is useful on day one: 19 roles across engineering, data, product, design, business, finance, sales, support, people, research and education. Each pack has up to 15 short
 **standards** (loaded every session) and **procedures** as skills (loaded only when relevant, so they cost no
 tokens until used).
 
@@ -79,15 +81,21 @@ tokens until used).
 
 **In Claude Code**, with learning:
 ```sh
-imprint profile set software-engineer      # pack standards become rules; reject any you disagree with
-imprint profile mode pack+learn            # pack | pack+learn (default) | learn
-imprint profile show
+ingrain profile set software-engineer      # pack standards become rules; reject any you disagree with
+ingrain profile mode pack+learn            # pack | pack+learn (default) | learn
+ingrain profile show
 ```
 Learned rules always come before pack rules, and a pack rule you reject stays rejected even if you re-add the pack.
-Install a pack's procedures as a plugin too: `claude plugin install pack-software-engineer@imprint`.
+Install a pack's procedures as a plugin too: `claude plugin install pack-software-engineer@ingrain`.
 
 **In the Claude desktop app or claude.ai** (any role, no terminal needed): go to *Plugins → Add → Upload a plugin*
-and upload `pack-<id>.zip` from the [`releases/`](releases/) folder. The standards and procedures become skills Claude uses in your chats.
+and upload from the [`releases/`](releases/) folder:
+- `ingrain-roles.zip`: **every role in one plugin.** Type `/` in a chat and pick your role (`/role-teacher`,
+  `/role-accountant`, ...), or several. Claude also activates a role when the work clearly fits. A role's procedures
+  are read only when a task needs them. With memory on, Claude can remember your roles across chats, and when you
+  correct it in a way that looks like a lasting preference, it asks whether to remember it (saved only if you agree).
+  Want a fixed role per workspace? Put "My role: teacher" in a Claude Project's instructions.
+- or `pack-<id>.zip` for a single role. The standards and procedures become skills Claude uses in your chats.
 (Learning needs Claude Code; uploaded packs give you the standards and procedures.)
 
 **Add a pack:** create `packs/<id>/pack.json` and `packs/<id>/skills/<skill>/SKILL.md`, then `npm run build:packs`.
@@ -107,8 +115,27 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 | `mark <id...> preference\|task` | Override the classifier; your decision is final |
 | `saver on\|off\|status\|set` | Token saver |
 | `tokens [--days N]` | Token audit |
+| `handoff` | Print the handoff note for this project's last session |
 | `profile list\|set\|add\|remove\|show\|mode` | Role packs |
 | `disable` / `enable` / `doctor` / `debug on\|off` | Safety and diagnostics |
+
+## Handoff notes
+
+When a session starts, ingrain gives the agent a short note on your last session in the same project, so it picks up where you left off without re-reading old history. The note is built on your machine from the transcript, with no LLM call. It holds:
+
+- your original goal and latest requests
+- the files changed and the git branch
+- where the agent left off
+- the decisions and next steps the agent mentioned
+- tests, builds, type checks or lint runs that were still failing
+
+| Setting | Default | What it does |
+|---|---|---|
+| `handoff` | `always` | `always`: every new session; `clear`: only after `/clear`; `off`: never |
+| `handoffMaxAgeHours` | `12` | Ignore sessions older than this |
+| `handoffMinTokens` | `10000` | Ignore sessions smaller than this |
+
+Change one with `ingrain saver set handoff clear`. Run `ingrain handoff` to see the note the next session will get.
 
 ## Signals (v0.1)
 
@@ -138,7 +165,7 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 ```sh
 npm test          # node:test, runs TypeScript directly
 npm run typecheck
-IMPRINT_HOME=/tmp/imprint-dev node src/cli.ts init   # isolated database
+INGRAIN_HOME=/tmp/ingrain-dev node src/cli.ts init   # isolated database
 ```
 
 ## License

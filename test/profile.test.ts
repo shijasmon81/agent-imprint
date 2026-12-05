@@ -28,7 +28,7 @@ test('pack validation rejects oversized or malformed packs', () => {
 });
 
 function packDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'imprint-packs-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ingrain-packs-'));
   const write = (id: string, rules: string[]) => {
     mkdirSync(join(dir, id));
     writeFileSync(join(dir, id, 'pack.json'), JSON.stringify({ id, name: id, category: 'Test', description: 'd', rules }));

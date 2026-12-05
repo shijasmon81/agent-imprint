@@ -1,9 +1,9 @@
 import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claudeHome } from './paths.js';
-const IMPRINT_HOOK = /\bhook (prompt|stop|session-start|pre-tool|post-tool)$/;
-const isImprint = (e) => e.hooks?.some((h) => IMPRINT_HOOK.test(h.command)) ?? false;
-/** The shell command Claude Code should run for a given imprint hook. */
+const INGRAIN_HOOK = /\bhook (prompt|stop|session-start|pre-tool|post-tool)$/;
+const isIngrain = (e) => e.hooks?.some((h) => INGRAIN_HOOK.test(h.command)) ?? false;
+/** The shell command Claude Code should run for a given ingrain hook. */
 export function hookCommand(event) {
     const script = process.argv[1];
     return `"${process.execPath}" --no-warnings "${script}" hook ${event}`;
@@ -13,7 +13,7 @@ const entry = (event, matcher) => ({
     hooks: [{ type: 'command', command: hookCommand(event), timeout: 10 }],
 });
 /**
- * All hooks are installed once. Token-saver hooks check `imprint saver on|off`
+ * All hooks are installed once. Token-saver hooks check `ingrain saver on|off`
  * at run time, so toggling never requires editing settings again.
  */
 export function claudeHookConfig() {
@@ -25,14 +25,14 @@ export function claudeHookConfig() {
         Stop: [entry('stop')],
     };
 }
-/** Remove every imprint hook, dropping events and the hooks key if they end up empty. */
+/** Remove every ingrain hook, dropping events and the hooks key if they end up empty. */
 export function removeHooks(settings) {
     if (!settings.hooks)
         return { settings, removed: 0 };
     let removed = 0;
     const hooks = {};
     for (const [event, entries] of Object.entries(settings.hooks)) {
-        const kept = entries.filter((e) => !isImprint(e));
+        const kept = entries.filter((e) => !isIngrain(e));
         removed += entries.length - kept.length;
         if (kept.length)
             hooks[event] = kept;
@@ -40,7 +40,7 @@ export function removeHooks(settings) {
     const { hooks: _old, ...rest } = settings;
     return { settings: Object.keys(hooks).length ? { ...rest, hooks } : rest, removed };
 }
-/** Merge imprint's hooks into settings, replacing any earlier imprint entries. */
+/** Merge ingrain's hooks into settings, replacing any earlier ingrain entries. */
 export function mergeHooks(settings, add) {
     const hooks = { ...(removeHooks(settings).settings.hooks ?? {}) };
     for (const [event, entries] of Object.entries(add))
@@ -67,9 +67,9 @@ function backup(path) {
     if (!existsSync(path))
         return null;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    let dest = `${path}.imprint-backup-${stamp}`;
+    let dest = `${path}.ingrain-backup-${stamp}`;
     for (let n = 1; existsSync(dest); n++)
-        dest = `${path}.imprint-backup-${stamp}-${n}`; // never overwrite
+        dest = `${path}.ingrain-backup-${stamp}-${n}`; // never overwrite
     copyFileSync(path, dest);
     return dest;
 }
@@ -77,7 +77,7 @@ function backup(path) {
 function writeAtomic(path, settings) {
     const text = JSON.stringify(settings, null, 2) + '\n';
     JSON.parse(text); // sanity check before replacing anything
-    const tmp = `${path}.imprint-tmp-${process.pid}`;
+    const tmp = `${path}.ingrain-tmp-${process.pid}`;
     writeFileSync(tmp, text);
     renameSync(tmp, path);
 }
@@ -97,11 +97,11 @@ export function uninstallClaudeHooks() {
     writeAtomic(path, settings);
     return { path, removed, backup: b };
 }
-/** Whether imprint is installed as a Claude Code plugin, and enabled. */
+/** Whether ingrain is installed as a Claude Code plugin, and enabled. */
 export function pluginStatus() {
     try {
         const enabled = (readSettings(settingsPath()).enabledPlugins ?? {});
-        const key = Object.keys(enabled).find((k) => k.startsWith('imprint@'));
+        const key = Object.keys(enabled).find((k) => k.startsWith('ingrain@'));
         return key ? { key, enabled: enabled[key] === true } : null;
     }
     catch {
@@ -121,7 +121,7 @@ export function installedHooks() {
     const events = [];
     const missing = new Set();
     for (const [event, entries] of Object.entries(settings.hooks ?? {})) {
-        for (const e of entries.filter(isImprint)) {
+        for (const e of entries.filter(isIngrain)) {
             events.push(event);
             for (const h of e.hooks) {
                 const script = /"([^"]+\.(?:js|ts))"/.exec(h.command)?.[1];

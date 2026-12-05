@@ -1,7 +1,7 @@
 {
   "name": "pack-financial-analyst",
   "displayName": "Financial Analyst pack",
-  "version": "0.2.0",
+  "version": "1.0.0-beta.1",
   "description": "Financial Analyst role pack: Financial models, forecasts and performance analysis. Standards and step-by-step procedures as skills.",
   "author": {
     "name": "Shijasmon H"

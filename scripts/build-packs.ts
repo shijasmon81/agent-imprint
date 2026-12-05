@@ -2,8 +2,8 @@
  * Builds every role pack in packs/<id>/ into:
  *   plugins/pack-<id>/        a Claude Code plugin (listed in the marketplace)
  *   releases/pack-<id>.zip    the same plugin as an archive to upload in the Claude desktop app
- *   plugin/packs/<id>.json    the catalog `imprint profile` reads
- * and rewrites .claude-plugin/marketplace.json to list imprint plus every pack.
+ *   plugin/packs/<id>.json    the catalog `ingrain profile` reads
+ * and rewrites .claude-plugin/marketplace.json to list ingrain plus every pack.
  *
  * Run: npm run build:packs
  */
@@ -49,6 +49,85 @@ function standardsSkill(p: Pack): string {
     "If the user's own instructions conflict with a standard, the user's instructions win.",
     '',
   ].join('\n');
+}
+
+/** Strip a SKILL.md's front matter, keeping the instructions. */
+function skillBody(file: string): string {
+  return readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n+/, '');
+}
+
+/**
+ * One plugin with every role. Each role is its own skill (/role-<id>), so the
+ * user picks roles from the / menu, or Claude activates one when the work
+ * clearly fits. A role's procedures are separate files beside its SKILL.md,
+ * read only when a task needs them.
+ */
+function buildAllRoles(packs: Pack[]): void {
+  const out = join(PLUGINS, 'ingrain-roles');
+  mkdirSync(join(out, '.claude-plugin'), { recursive: true });
+  writeFileSync(join(out, '.claude-plugin', 'plugin.json'), json({
+    name: 'ingrain-roles',
+    displayName: 'ingrain: all role packs',
+    version: VERSION,
+    description: `Standards and step-by-step procedures for ${packs.length} jobs. Pick your role, or several, from the / menu (for example /role-teacher).`,
+    author: AUTHOR,
+    license: 'MIT',
+    keywords: ['role-pack', 'roles', 'procedures', 'standards'],
+  }));
+
+  for (const p of packs) {
+    const name = `role-${p.id}`;
+    const dir = join(out, 'skills', name);
+    mkdirSync(dir, { recursive: true });
+    const procedures: string[] = [];
+    for (const s of p.skills ?? []) {
+      const src = join(SRC, p.id, 'skills', s, 'SKILL.md');
+      const desc = /\ndescription: (.+)\n/.exec(readFileSync(src, 'utf8'))![1]!;
+      writeFileSync(join(dir, `${s}.md`), skillBody(src));
+      procedures.push(`- \`${s}.md\`: ${desc}`);
+    }
+    const description =
+      `${p.name} role: working standards and step-by-step procedures for ${p.description.toLowerCase()}. ` +
+      'Use when the user picks this role, says it is their job, or asks for help with this kind of work.';
+    writeFileSync(join(dir, 'SKILL.md'), [
+      '---',
+      `name: ${name}`,
+      `description: ${description}`,
+      '---',
+      '',
+      `# ${p.name} role`,
+      '',
+      `When this role is activated, confirm in one line ("${p.name} role active."). If memory is available, offer to remember the user's roles for future chats.`,
+      '',
+      '## Standards',
+      '',
+      'Follow these for the rest of the conversation:',
+      '',
+      ...p.rules.map((r) => `- ${r}`),
+      '',
+      '## Procedures',
+      '',
+      'When a task matches one of these, read the file and follow its steps:',
+      '',
+      ...procedures,
+      '',
+      '## Learning the user\'s preferences',
+      '',
+      '- When the user corrects how you did this kind of work, decide whether it is a lasting preference (it would apply to future work, like a format, tone, tool or method) or a one-off instruction for this task.',
+      `- For a lasting preference, if memory is available, ask once at the end of your reply: "Want me to remember that you prefer ... for your ${p.name} work?" Save it only if the user says yes.`,
+      '- Never save one-off instructions or sensitive details (names of people or clients, personal data, figures).',
+      '- Remembered preferences override the standards above.',
+      '',
+      '## Working with other roles',
+      '',
+      '- The user may activate several roles. Keep all of them active until the user removes one.',
+      '- If two roles disagree on a standard, follow the role the current task belongs to. If that is unclear, ask.',
+      "- The user's own instructions always win over any standard.",
+      '',
+    ].join('\n'));
+  }
+
+  execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, 'ingrain-roles.zip'), '.'], { cwd: out });
 }
 
 function build(): void {
@@ -99,15 +178,23 @@ function build(): void {
     execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, `pack-${p.id}.zip`), '.'], { cwd: out });
   }
 
+  buildAllRoles(packs);
+
   writeFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), json({
-    name: 'imprint',
-    description: 'imprint: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
+    name: 'ingrain',
+    description: 'ingrain: learns how you work from your AI agent sessions, role packs for 19 jobs, and a token saver',
     owner: AUTHOR,
     plugins: [
       {
-        name: 'imprint',
+        name: 'ingrain',
         source: './plugin',
         description: 'Learns how you work, in code or any field, from your sessions with AI agents. Adds role packs for 19 jobs, and saves tokens by keeping big or repeated content out of the context. Local-first.',
+      },
+      {
+        name: 'ingrain-roles',
+        source: './plugins/ingrain-roles',
+        description: `All ${packs.length} role packs in one plugin: pick your roles from the / menu (for example /role-teacher).`,
+        category: 'productivity',
       },
       ...packs.map((p) => ({
         name: `pack-${p.id}`,
@@ -119,7 +206,7 @@ function build(): void {
   }));
 
   console.log(`Built ${packs.length} pack(s): ${packs.map((p) => p.id).join(', ')}`);
-  console.log(`  Claude desktop uploads: releases/pack-<id>.zip`);
+  console.log(`  Claude desktop uploads: releases/pack-<id>.zip, or releases/ingrain-roles.zip for every role`);
   console.log(`  Claude Code plugins:    plugins/pack-<id>/ (listed in the marketplace)`);
 }
 

@@ -11,8 +11,8 @@ import { postToolHook, preToolHook, promptHook, SAVER_GUIDANCE, sessionStartHook
 import { isNarrowed, noisyKey } from '../src/learn.ts';
 import { listRules } from '../src/store.ts';
 
-process.env.IMPRINT_HOME = mkdtempSync(join(tmpdir(), 'imprint-home-'));
-const dir = mkdtempSync(join(tmpdir(), 'imprint-saver-'));
+process.env.INGRAIN_HOME = mkdtempSync(join(tmpdir(), 'ingrain-home-'));
+const dir = mkdtempSync(join(tmpdir(), 'ingrain-saver-'));
 const on = (): Config => ({ ...structuredClone(DEFAULT_CONFIG), saver: { ...structuredClone(DEFAULT_CONFIG.saver), enabled: true } });
 const j = (o: object) => JSON.stringify(o);
 const parse = (s: string) => (s ? JSON.parse(s) : null);
@@ -177,11 +177,35 @@ test('handoff note carries the thread into a fresh session after /clear', () => 
   assert.ok(ctx.includes(SAVER_GUIDANCE));
   assert.ok(ctx.includes('Original goal'));
 
+  assert.ok(parse(sessionStartHook(db, j({ session_id: 'new1', cwd: '/proj', source: 'startup' }), cfg)).hookSpecificOutput.additionalContext.includes('Original goal'), "default 'always': a restart picks up the thread too");
+  cfg.saver.handoff = 'clear';
   const fresh = parse(sessionStartHook(db, j({ session_id: 'new2', cwd: '/proj', source: 'startup' }), cfg)).hookSpecificOutput.additionalContext;
-  assert.ok(!fresh.includes('Original goal'), "default 'clear': a brand-new session starts clean");
+  assert.ok(!fresh.includes('Original goal'), "'clear': a brand-new session starts clean");
   cfg.saver.handoff = 'always';
   assert.ok(parse(sessionStartHook(db, j({ session_id: 'new3', cwd: '/proj', source: 'startup' }), cfg)).hookSpecificOutput.additionalContext.includes('Original goal'));
   assert.equal(sessionStartHook(db, j({ session_id: 'n4', cwd: '/elsewhere', source: 'clear' }), cfg).includes('Original goal'), false, 'other projects unaffected');
+});
+
+test('handoff note keeps decisions, next steps and commands still failing', () => {
+  const a = (content: any[]) => ({ type: 'assistant', message: { content } });
+  const u = (content: any) => ({ type: 'user', message: { content } });
+  const lines = [
+    u('Improve the handoff note'),
+    a([{ type: 'text', text: 'We decided to make always the default.\n- Next: add tests for the note' }]),
+    a([{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'npm test' } }]),
+    u([{ type: 'tool_result', tool_use_id: 't1', is_error: true, content: 'not ok 3 - handoff default' }]),
+    a([{ type: 'tool_use', id: 't2', name: 'Bash', input: { command: 'npm run typecheck' } }]),
+    u([{ type: 'tool_result', tool_use_id: 't2', is_error: true, content: 'error TS2322' }]),
+    a([{ type: 'tool_use', id: 't3', name: 'Bash', input: { command: 'npm run typecheck' } }]),
+    u([{ type: 'tool_result', tool_use_id: 't3', content: 'ok' }]),
+    a([{ type: 'text', text: 'Some prose without anything useful in it at all.' }]),
+    a([{ type: 'text', text: 'Done for now.' }]),
+  ];
+  const note = buildHandoff(lines.map((l) => JSON.stringify(l)).join('\n'))!;
+  assert.match(note, /Decisions and next steps mentioned earlier:\n {2}- We decided to make always the default\.\n {2}- Next: add tests for the note/);
+  assert.match(note, /Still failing when the session ended:\n {2}- `npm test`: not ok 3 - handoff default/);
+  assert.ok(!note.includes('typecheck'), 'a command that passed later is not reported');
+  assert.ok(!note.includes('prose without'), 'only decision and next-step lines are kept');
 });
 
 test('audit compounds output cost over the turns that followed', () => {
@@ -213,7 +237,7 @@ test('config validation', () => {
   assert.throws(() => setSaverOption(c, 'capReadLines', '-5'), /non-negative/);
   assert.throws(() => setSaverOption(c, 'nope', '1'), /unknown/);
   assert.equal(setSaverOption(c, 'trimOutputs', 'off').saver.trimOutputs, false);
-  assert.ok(!existsSync(join(process.env.IMPRINT_HOME!, 'config.json')), 'validation does not write');
+  assert.ok(!existsSync(join(process.env.INGRAIN_HOME!, 'config.json')), 'validation does not write');
 });
 
 test('output Claude Code already saved to a file is not trimmed again, but is still learned from', () => {

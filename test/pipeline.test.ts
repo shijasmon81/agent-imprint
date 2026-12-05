@@ -52,7 +52,7 @@ test('first prompt of a session is never a correction', () => {
 });
 
 test('end to end: scan -> approve -> inject -> stats', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'imprint-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ingrain-'));
   const files = [1, 2].map((n) => {
     const f = join(dir, `s${n}.jsonl`);
     writeFileSync(f, transcript(n));
@@ -92,7 +92,7 @@ test('end to end: scan -> approve -> inject -> stats', () => {
 });
 
 test('stop hook learns from the live transcript; bad input is harmless', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'imprint-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ingrain-'));
   const f = join(dir, 'live.jsonl');
   writeFileSync(f, transcript(7));
   const db = openDb(':memory:');
@@ -101,7 +101,7 @@ test('stop hook learns from the live transcript; bad input is harmless', () => {
   assert.equal(listRules(db).length, 2);
 });
 
-test('installing hooks keeps user hooks and replaces old imprint ones', () => {
+test('installing hooks keeps user hooks and replaces old ingrain ones', () => {
   const merged = mergeHooks(
     { model: 'x', hooks: { Stop: [
       { hooks: [{ type: 'command', command: 'say done' }] },

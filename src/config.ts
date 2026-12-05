@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { imprintHome } from './paths.ts';
+import { ingrainHome } from './paths.ts';
 
 export interface SaverConfig {
   enabled: boolean;
@@ -54,9 +54,9 @@ export const DEFAULT_CONFIG: Config = {
     trimKeepChars: 5_000,
     contextWarnTokens: 150_000,
     contextWarnStep: 100_000,
-    handoff: 'clear',
+    handoff: 'always',
     handoffMaxAgeHours: 12,
-    handoffMinTokens: 50_000,
+    handoffMinTokens: 10_000,
   },
 };
 
@@ -66,7 +66,7 @@ const ENUMS: Partial<Record<keyof SaverConfig, readonly string[]>> = {
 };
 
 export function configPath(): string {
-  return join(imprintHome(), 'config.json');
+  return join(ingrainHome(), 'config.json');
 }
 
 export function loadConfig(): Config {
@@ -82,9 +82,9 @@ export function loadConfig(): Config {
   }
 }
 
-/** Hooks run only when enabled in config and not disabled by IMPRINT_DISABLE=1. */
+/** Hooks run only when enabled in config and not disabled by INGRAIN_DISABLE=1. */
 export function hooksEnabled(cfg: Config): boolean {
-  return cfg.enabled && process.env.IMPRINT_DISABLE !== '1';
+  return cfg.enabled && process.env.INGRAIN_DISABLE !== '1';
 }
 
 /**
