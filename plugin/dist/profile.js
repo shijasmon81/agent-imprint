@@ -9,7 +9,12 @@ export const MAX_RULE_CHARS = 140;
 export function packsDir() {
     if (process.env.INGRAIN_PACKS_DIR)
         return process.env.INGRAIN_PACKS_DIR;
-    return join(dirname(fileURLToPath(import.meta.url)), '..', 'packs');
+    const here = dirname(fileURLToPath(import.meta.url));
+    // Running from source (src/): the built catalog in plugin/packs carries each
+    // pack's procedures; the source packs/ do not, which would silently turn off
+    // procedures and role suggestions. Fall back to packs/ before the first build.
+    const built = join(here, '..', 'plugin', 'packs');
+    return existsSync(built) ? built : join(here, '..', 'packs');
 }
 export function validatePack(p, where) {
     const pack = p;

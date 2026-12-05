@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-// The built catalog carries each pack's procedures; the source packs do not.
-process.env.INGRAIN_PACKS_DIR = join(import.meta.dirname, '..', 'plugin', 'packs');
+// No INGRAIN_PACKS_DIR: running from source must find the built catalog by itself.
+delete process.env.INGRAIN_PACKS_DIR;
 process.env.INGRAIN_HOME = mkdtempSync(join(tmpdir(), 'ingrain-proc-'));
 
 const { openDb } = await import('../src/db.ts');
