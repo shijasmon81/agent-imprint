@@ -16,5 +16,17 @@
   "skills": [
     "process-mapping",
     "requirements-gathering"
+  ],
+  "procedures": [
+    {
+      "name": "process-mapping",
+      "description": "Map a business process as-is and design the to-be process. Use when analyzing, documenting or improving a workflow.",
+      "body": "# Process mapping\n\n1. **Scope:** where the process starts and ends, and its trigger.\n2. **Actors:** each role or system involved; use one lane per actor.\n3. **Steps:** each activity as verb + object (\"Approve invoice\"), with decisions as yes/no branches.\n4. **Data:** inputs, outputs and the systems or documents used at each step.\n5. **Measure:** volume, time per step, waiting time, error rate.\n6. **Find waste:** waiting, rework, handoffs, duplicate entry, unnecessary approvals.\n7. **Design the to-be process:** remove, combine, automate or simplify steps; state the expected gain.\n8. **Validate** both maps with the people who do the work.\n\nPresent it as a swimlane diagram plus a table of steps."
+    },
+    {
+      "name": "requirements-gathering",
+      "description": "Gather, write and validate requirements for a business change or system. Use when collecting requirements or writing a business requirements document.",
+      "body": "# Requirements gathering\n\n1. **Stakeholders:** list them with their role, goals and influence. Include end users, not only managers.\n2. **Current state:** how the work is done today, pain points, and their cost (see process-mapping).\n3. **Elicit:** interviews, workshops, observation and existing documents. Ask \"why\" to find the underlying need.\n4. **Write requirements:**\n   - Business requirement: the outcome the organization needs.\n   - Functional requirement: \"The system shall ...\" with acceptance criteria.\n   - Non-functional: performance, security, availability, compliance.\n   - Constraints and assumptions.\n5. **Prioritize** with MoSCoW (must, should, could, won't).\n6. **Validate:** walk stakeholders through them; record sign-off and open questions.\n7. **Trace:** each requirement linked to a goal, and later to its test."
+    }
   ]
 }

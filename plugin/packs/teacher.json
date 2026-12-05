@@ -16,5 +16,17 @@
   "skills": [
     "lesson-plan",
     "rubric"
+  ],
+  "procedures": [
+    {
+      "name": "lesson-plan",
+      "description": "Create a lesson plan with objectives, activities and checks for understanding. Use when planning a lesson or class session.",
+      "body": "# Lesson plan\n\nIf the topic, learners' level or session length is missing, ask for them in one short question before drafting. Do not choose the topic yourself.\n\n1. **Details:** subject, level, length, prior knowledge expected.\n2. **Objectives:** 1-3 measurable ones (\"Students will be able to ...\").\n3. **Starter (5-10 min):** activate prior knowledge or hook interest.\n4. **Teach (I do):** explain and model, with worked examples.\n5. **Guided practice (we do):** practice together with feedback.\n6. **Independent practice (you do):** apply alone or in groups.\n7. **Checks for understanding** throughout: questions, mini whiteboards, exit ticket.\n8. **Differentiation:** support for those who struggle, extension for those who finish early.\n9. **Plenary:** recap against the objectives.\n10. **Materials and homework.**"
+    },
+    {
+      "name": "rubric",
+      "description": "Build an assessment rubric with clear criteria and levels. Use when designing an assignment or marking scheme.",
+      "body": "# Rubric\n\n1. **Criteria:** 3-6 things you will assess, taken directly from the learning objectives.\n2. **Levels:** for example 4 = exceeds, 3 = meets, 2 = approaching, 1 = beginning.\n3. **Descriptors:** for each criterion and level, describe what the work looks like in observable terms. Avoid vague words like \"good\".\n4. **Weighting:** points per criterion, if some matter more.\n5. **Test it:** score two or three sample pieces; adjust descriptors that were hard to apply.\n6. **Share it** with students before they start, ideally with examples."
+    }
   ]
 }

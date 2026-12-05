@@ -17,5 +17,17 @@
   "skills": [
     "feature-prioritization",
     "product-requirements-doc"
+  ],
+  "procedures": [
+    {
+      "name": "feature-prioritization",
+      "description": "Prioritize a backlog or list of feature ideas with a transparent scoring method. Use when deciding what to build next.",
+      "body": "# Feature prioritization (RICE)\n\nFor each item estimate:\n- **Reach:** people or events affected per period, for example users per quarter.\n- **Impact:** 3 = massive, 2 = high, 1 = medium, 0.5 = low, 0.25 = minimal.\n- **Confidence:** 100% = strong data, 80% = some data, 50% = gut feeling.\n- **Effort:** person-months.\n\n**Score = Reach x Impact x Confidence / Effort**\n\nThen:\n1. Put the items in a table with every input and the score.\n2. Sort by score, then sanity-check the top: strategy fit, dependencies, risk, deadlines.\n3. Note any item you move against its score, and why.\n4. Flag low-confidence estimates that a quick test could improve.\n\nPresent the ranked list and the reasoning, not just the numbers."
+    },
+    {
+      "name": "product-requirements-doc",
+      "description": "Write a product requirements document (PRD) for a feature. Use when specifying a new feature or product change.",
+      "body": "# Product requirements document\n\n1. **Problem:** who has it, how we know (evidence), and why it matters now.\n2. **Goal and success metric:** the metric, its current value, the target, and when we will measure.\n3. **Users and use cases:** main personas and the jobs they are trying to get done.\n4. **Requirements:** numbered user stories (\"As a ..., I want ..., so that ...\") each with acceptance criteria.\n5. **Out of scope:** what this release will not do.\n6. **Design and flows:** links to designs; describe key states and edge cases.\n7. **Dependencies and risks:** teams, systems, legal or privacy, with mitigations.\n8. **Launch plan:** rollout, communication, support readiness.\n9. **Open questions:** each with an owner and a date."
+    }
   ]
 }

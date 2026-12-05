@@ -19,5 +19,22 @@
     "bank-reconciliation",
     "expense-review",
     "month-end-close"
+  ],
+  "procedures": [
+    {
+      "name": "bank-reconciliation",
+      "description": "How to reconcile a bank account to the ledger and explain every difference. Use when reconciling a bank or card account.",
+      "body": "# Bank reconciliation\n\n1. Take the closing balance from the bank statement and from the ledger at the same date.\n2. Match transactions one to one by amount, date and reference.\n3. List what is left:\n   - **On the statement, not in the ledger:** bank charges, interest, direct debits, receipts not yet recorded. Record them in the ledger with their source.\n   - **In the ledger, not on the statement:** outstanding cheques and deposits in transit. Carry them as reconciling items.\n4. Adjusted bank balance = statement balance + deposits in transit - outstanding payments.\n5. Adjusted bank balance must equal the corrected ledger balance. Any difference left is an error to investigate, never a plug.\n6. Investigate reconciling items older than one period.\n7. Record who prepared and who reviewed it, and when."
+    },
+    {
+      "name": "expense-review",
+      "description": "Review expense claims or supplier invoices for accuracy, policy compliance and correct coding. Use when approving or checking expenses or invoices.",
+      "body": "# Expense and invoice review\n\nFor each item check:\n1. **Evidence:** a valid receipt or invoice with date, supplier, amount and tax shown.\n2. **Approval:** approved by someone with the authority, who is not the claimant.\n3. **Policy:** within policy limits and categories; business purpose stated.\n4. **Duplicates:** not paid before (same supplier, amount and date, or same invoice number).\n5. **Coding:** correct account, cost center and tax code; capital items flagged for fixed assets.\n6. **Tax:** recoverable tax only claimed with a valid tax invoice under local rules.\n7. **Period:** booked in the right period; accrue if the cost belongs to an earlier one.\n8. **Arithmetic:** totals and currency conversions recalculated.\n\nList exceptions with the reason and the action needed. Do not approve items with missing evidence."
+    },
+    {
+      "name": "month-end-close",
+      "description": "Month-end close checklist for a small or mid-sized business. Use when closing the books for a month or preparing monthly financial statements.",
+      "body": "# Month-end close\n\nWork in this order, ticking off each step and noting the reviewer.\n\n1. **Cut-off.** All sales invoices, purchase bills and expense claims for the month are entered; nothing from next month is included.\n2. **Bank and cash.** Reconcile every bank, card and cash account to its statement (see bank-reconciliation).\n3. **Receivables and payables.** Agree subledgers to the control accounts. Review aged balances; consider a provision for doubtful debts.\n4. **Accruals and prepayments.** Accrue expenses received but not billed; defer amounts paid in advance.\n5. **Fixed assets.** Record additions and disposals; post depreciation.\n6. **Inventory (if any).** Count or roll forward; agree to the ledger.\n7. **Payroll and taxes.** Agree payroll journals; reconcile tax and statutory liability accounts to filings.\n8. **Review.** Trial balance balances; compare to budget and prior month; explain significant variances.\n9. **Report.** Prepare the statements and a short commentary. Lock the period.\n\nThe framework and local rules decide the exact treatment: confirm them first."
+    }
   ]
 }

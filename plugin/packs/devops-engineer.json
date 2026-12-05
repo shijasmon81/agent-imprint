@@ -18,5 +18,17 @@
   "skills": [
     "incident-response",
     "production-deploy"
+  ],
+  "procedures": [
+    {
+      "name": "incident-response",
+      "description": "First-response playbook for a production incident: assess, communicate, mitigate, record. Use when something is broken or degraded in production.",
+      "body": "# Incident response\n\n1. **Assess severity.** Who is affected, how many, which functions. Use the team's severity levels; if unsure, choose the higher one.\n2. **Assign roles.** One incident lead who coordinates and one person who communicates. Others investigate.\n3. **Communicate early.** Post what is known, the impact and the time of the next update. Update on that schedule even if nothing has changed.\n4. **Mitigate first, fix later.** Roll back, fail over, disable a feature flag, scale up or shed load. Restoring service comes before finding the root cause.\n5. **Keep a timeline** with timestamps: detection, actions taken, results.\n6. **Confirm recovery** with metrics, not assumptions. Keep watching for a while.\n7. **Close out:** final message with impact and duration, then schedule a blameless review.\n\nAvoid making several changes at once during an incident; you will not know which one helped."
+    },
+    {
+      "name": "production-deploy",
+      "description": "Safe production deployment checklist with verification and rollback. Use before, during and after deploying to production.",
+      "body": "# Production deploy\n\n**Before**\n1. The change is reviewed, merged and passed CI. It ran in staging.\n2. Database migrations are backward compatible with the running version.\n3. The rollback plan is written down: the exact command or previous version.\n4. You know which dashboards and alerts to watch. Avoid deploying right before you are unavailable.\n5. Announce the deploy in the team channel.\n\n**During**\n6. Deploy gradually (canary or a percentage of traffic) if the platform supports it.\n7. Watch error rate, latency and saturation for at least 10 minutes.\n\n**Decide**\n8. Roll back immediately if errors or latency rise beyond the agreed threshold. Investigate after rolling back, not before.\n\n**After**\n9. Verify the key user flows work. Confirm in the channel with the version deployed.\n10. Record the change: version, time, who, and anything unusual."
+    }
   ]
 }

@@ -16,5 +16,17 @@
   "skills": [
     "escalation-handoff",
     "support-reply"
+  ],
+  "procedures": [
+    {
+      "name": "escalation-handoff",
+      "description": "Escalate a support case to another team with complete context. Use when a ticket needs engineering, billing, a manager or a specialist.",
+      "body": "# Escalation handoff\n\n1. **Summary:** one line with the problem and its impact.\n2. **Customer:** account ID, plan, and urgency (for example, business blocked).\n3. **Steps to reproduce** or the timeline of events.\n4. **Already tried:** troubleshooting done and the results.\n5. **Evidence:** screenshots, error messages, logs, IDs.\n6. **The ask:** exactly what you need from the receiving team.\n7. **Customer expectation:** what they were told and by when.\n\nTell the customer it was escalated and when they will hear back. Keep the ticket updated."
+    },
+    {
+      "name": "support-reply",
+      "description": "Write a customer support reply that resolves the issue. Use when answering a customer ticket, chat or email.",
+      "body": "# Support reply\n\n1. **Greet** by name.\n2. **Acknowledge** the problem and its impact in one sentence.\n3. **Answer or fix:** the solution as numbered steps, or what you have already done.\n4. **If it cannot be solved now:** say what happens next, who is handling it and when they will hear back.\n5. **Check:** ask them to confirm it works, or offer one clear way to reply.\n6. **Close** politely.\n\nPlain words, no jargon, no blame. Never promise what policy does not allow. Before sending, check names, account details and links."
+    }
   ]
 }

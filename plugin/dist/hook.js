@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { loadConfig } from './config.js';
-import { rememberOffer } from './offer.js';
+import { rememberOffer, roleOffer } from './offer.js';
+import { availableProcedures, procedureIndex } from './procedures.js';
 import { handoffFor, previousSession } from './handoff.js';
 import { postToolUse, preToolUse, resetReads } from './saver.js';
 import { contextTokensFromFile, touchSession } from './session.js';
@@ -37,6 +38,9 @@ export function sessionStartHook(db, stdin, cfg = loadConfig()) {
         parts.push([CONTEXT_HEADER, ...rules.map((r) => `- ${r.text}`)].join('\n'));
         db.prepare(`INSERT INTO injections (ts, session_id, project, rule_ids, chars) VALUES (?, ?, ?, ?, ?)`).run(new Date().toISOString(), input.session_id ?? null, cwd, rules.map((r) => r.id).join(','), parts[0].length);
     }
+    const procs = procedureIndex(availableProcedures(db, cwd, cfg.profile?.packs ?? []));
+    if (procs)
+        parts.push(procs);
     const s = cfg.saver;
     if (s.enabled)
         parts.push(SAVER_GUIDANCE);
@@ -58,7 +62,10 @@ export function promptHook(db, stdin, cfg = loadConfig()) {
     const ctx = contextTokensFromFile(input.transcript_path);
     const row = touchSession(db, input, ctx);
     const out = {};
-    const offer = cfg.askToRemember && input.prompt ? rememberOffer(db, input.prompt, input.session_id) : null;
+    const offers = cfg.askToRemember && input.prompt
+        ? [rememberOffer(db, input.prompt, input.session_id), roleOffer(db, input.prompt, input.session_id, cfg.profile.packs)]
+        : [];
+    const offer = offers.filter(Boolean).join('\n\n');
     if (offer)
         out.hookSpecificOutput = { hookEventName: 'UserPromptSubmit', additionalContext: offer };
     const s = cfg.saver;

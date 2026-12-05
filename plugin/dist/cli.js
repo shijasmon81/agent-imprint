@@ -1,5 +1,5 @@
 #!/usr/bin/env -S node --no-warnings
-import { appendFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ingrainHome } from './paths.js';
@@ -11,6 +11,7 @@ import { handoffFor, previousSession } from './handoff.js';
 import { HOOKS } from './hook.js';
 import { claudeHookConfig, installClaudeHooks, installedHooks, installStatusLine, pluginStatus, removeStatusLine, uninstallClaudeHooks, } from './install.js';
 import { statusLine } from './statusline.js';
+import { addProcedure, availableProcedures, findProcedure, removeProcedure } from './procedures.js';
 import { collectStats } from './stats.js';
 import { editRuleText, evidenceFor, getRule, listRules, reclassify, rememberRule, resetLearning, scan, setRuleKind, setRuleStatus, } from './store.js';
 const HELP = `ingrain: learns how you work (in code or any field) from your AI agent sessions
@@ -23,7 +24,12 @@ Usage:
   ingrain show <id>                Show a rule, why it was classified, and its evidence
   ingrain remember <rule> [--project <path>]
                                    Teach a rule directly; approved at once
-  ingrain ask on|off               Let the agent offer to remember a lasting preference (default on)
+  ingrain ask on|off               Let the agent offer to remember a preference or suggest a role (default on)
+  ingrain procedure list [--all]   Step-by-step procedures: yours and your roles' (--all: every role's)
+  ingrain procedure show <name>    Print one procedure's steps
+  ingrain procedure add <name> --description "..." [--project <path>] < steps.md
+                                   Save your own procedure (e.g. how this project releases)
+  ingrain procedure remove <name>  Delete one of your procedures
   ingrain statusline install|remove
                                    Show context size, rules and savings in Claude Code's status bar
   ingrain approve <id...> [--project <path>]
@@ -125,6 +131,8 @@ async function main() {
             all: { type: 'boolean', default: false },
             full: { type: 'boolean', default: false },
             force: { type: 'boolean', default: false },
+            description: { type: 'string' },
+            file: { type: 'string' },
             help: { type: 'boolean', short: 'h' },
         },
     });
@@ -440,6 +448,52 @@ async function main() {
                 process.stdout.write('ingrain');
             }
             return;
+        }
+        case 'procedure':
+        case 'procedures': {
+            const sub = cmd === 'procedures' ? 'list' : (rest[0] ?? 'list');
+            const db = openDb();
+            const cwd = process.cwd();
+            const cfg = loadConfig();
+            if (sub === 'list') {
+                const procs = availableProcedures(db, cwd, cfg.profile.packs, values.all);
+                if (!procs.length) {
+                    return console.log('No procedures here yet. Add your own: ingrain procedure add <name> --description "..." < steps.md\n' +
+                        'Or see every role\'s: ingrain procedure list --all');
+                }
+                for (const p of procs) {
+                    const from = p.source === 'yours' ? (p.scope === 'global' ? 'yours' : 'yours, this project') : p.source;
+                    console.log(`${p.name.padEnd(30)} ${from.padEnd(20)} ${p.description}`);
+                }
+                if (!values.all)
+                    console.log('\nEvery role\'s procedures: ingrain procedure list --all');
+                return;
+            }
+            if (sub === 'show') {
+                const p = rest[1] ? findProcedure(db, cwd, rest[1]) : undefined;
+                if (!p)
+                    fail(`no procedure named "${rest[1] ?? ''}". See: ingrain procedure list --all`);
+                return console.log(`# ${p.name}  (${p.source === 'yours' ? 'yours' : `role: ${p.source}`})\n${p.description}\n\n${p.body}`);
+            }
+            if (sub === 'add') {
+                const name = rest[1];
+                if (!name || !values.description) {
+                    fail('usage: ingrain procedure add <name> --description "what it is for; use when ..." [--project <path>] (--file steps.md | < steps.md)');
+                }
+                const body = values.file ? readFileSync(values.file, 'utf8') : process.stdin.isTTY ? '' : await readStdin();
+                try {
+                    addProcedure(db, name, values.description, body, values.project ?? 'global');
+                }
+                catch (err) {
+                    fail(err.message);
+                }
+                return console.log(`Saved procedure "${name}" for ${values.project ?? 'every project'}. New sessions are told it exists and follow it when a task matches.`);
+            }
+            if (sub === 'remove') {
+                const n = rest[1] ? removeProcedure(db, rest[1], values.project) : 0;
+                return console.log(n ? `Removed ${n} procedure(s) named "${rest[1]}".` : `None of your procedures is named "${rest[1] ?? ''}".`);
+            }
+            return fail('usage: ingrain procedure list [--all] | show <name> | add <name> --description "..." | remove <name>');
         }
         case 'ask': {
             const cfg = loadConfig();

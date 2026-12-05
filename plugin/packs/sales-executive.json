@@ -16,5 +16,17 @@
   "skills": [
     "discovery-call-prep",
     "follow-up-email"
+  ],
+  "procedures": [
+    {
+      "name": "discovery-call-prep",
+      "description": "Prepare for and run a sales discovery call. Use before a first meeting with a prospect.",
+      "body": "# Discovery call\n\n**Prepare**\n1. Company: what they do, size, recent news, likely priorities.\n2. Person: their role, what they are measured on.\n3. A hypothesis: the problem you can likely solve for them.\n\n**Run** (they should talk most of the time)\n4. Agree the agenda and the time.\n5. Ask about: current situation, the problem and its cost, what they have tried, who else is involved, how they decide and buy, timeline, budget.\n6. Summarize what you heard and check it is right.\n7. Agree a concrete next step with a date.\n\n**After**\n8. Update the CRM with the qualification fields and next step, and send the follow-up (see follow-up-email)."
+    },
+    {
+      "name": "follow-up-email",
+      "description": "Write a follow-up email after a sales meeting. Use after a call, demo or meeting with a prospect or customer.",
+      "body": "# Follow-up email\n\nSend within one business day. Keep it under 150 words.\n\n1. **Subject:** specific, for example \"Next steps: invoice automation pilot\".\n2. **Thanks** in one line.\n3. **What we heard:** their main goals and challenges, in their words.\n4. **How we help:** one or two points that match those goals; no feature list.\n5. **Next steps:** who does what by when, including your own actions.\n6. **One ask:** for example, confirming a date or introducing a colleague.\n\nAttach only what was promised. Do not commit to prices, features or dates you have not confirmed."
+    }
   ]
 }

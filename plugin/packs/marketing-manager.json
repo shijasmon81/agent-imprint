@@ -16,5 +16,17 @@
   "skills": [
     "campaign-brief",
     "campaign-performance-report"
+  ],
+  "procedures": [
+    {
+      "name": "campaign-brief",
+      "description": "Write a marketing campaign brief. Use when planning a campaign, launch or promotion.",
+      "body": "# Campaign brief\n\n1. **Objective:** the business goal and one main metric with a target, for example 400 sign-ups in 6 weeks.\n2. **Audience:** who they are, their problem, and where they spend time.\n3. **Key message:** one sentence, plus three supporting points with proof.\n4. **Offer and call to action.**\n5. **Channels:** for each, the format, frequency and role it plays.\n6. **Budget and timeline:** milestones and owners.\n7. **Measurement:** tracking setup (UTM links, events), baseline and reporting dates.\n8. **Approvals and compliance:** legal or brand review, consent for data use."
+    },
+    {
+      "name": "campaign-performance-report",
+      "description": "Report on how a marketing campaign performed and what to do next. Use after a campaign or at regular reporting intervals.",
+      "body": "# Campaign performance report\n\n1. **Summary:** did it hit the goal? One line with the main metric against the target.\n2. **Funnel:** reach, clicks, conversions and cost per result, by channel, against the baseline.\n3. **What worked and what did not,** with numbers as evidence.\n4. **Learnings:** test results with sample sizes; avoid conclusions from tiny numbers.\n5. **Return:** spend against results (cost per acquisition, return on ad spend where meaningful).\n6. **Next steps:** what to keep, stop and test next."
+    }
   ]
 }

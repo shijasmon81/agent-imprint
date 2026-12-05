@@ -173,7 +173,12 @@ function build(): void {
     mkdirSync(join(out, 'skills', `${p.id}-standards`), { recursive: true });
     writeFileSync(join(out, 'skills', `${p.id}-standards`, 'SKILL.md'), standardsSkill(p));
 
-    writeFileSync(join(CATALOG, `${p.id}.json`), json(p));
+    const procedures = (p.skills ?? []).map((name) => {
+      const text = readFileSync(join(skillsSrc, name, 'SKILL.md'), 'utf8');
+      const description = /^description: (.+)$/m.exec(text)?.[1] ?? '';
+      return { name, description, body: skillBody(join(skillsSrc, name, 'SKILL.md')).trim() };
+    });
+    writeFileSync(join(CATALOG, `${p.id}.json`), json({ ...p, procedures }));
     // -X: no extra file attributes, so the archive is the same on every build
     execFileSync('zip', ['-q', '-r', '-X', join(RELEASES, `pack-${p.id}.zip`), '.'], { cwd: out });
   }

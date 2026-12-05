@@ -18,5 +18,17 @@
   "skills": [
     "accessibility-check",
     "ui-component-build"
+  ],
+  "procedures": [
+    {
+      "name": "accessibility-check",
+      "description": "Check a page or component for accessibility problems against WCAG 2.2 AA. Use when building or reviewing UI, or when asked about accessibility.",
+      "body": "# Accessibility check\n\nGo through each item and report failures with the element, the problem and the fix.\n\n1. **Keyboard:** Tab through everything. Order is logical, nothing is unreachable, no keyboard traps, focus is always visible. Esc closes dialogs and focus returns to the trigger.\n2. **Semantics:** one `h1`, headings in order, landmarks (`header`, `nav`, `main`, `footer`), lists as lists, buttons for actions and links for navigation.\n3. **Names:** every control has an accessible name (label, `aria-label` or visible text). Icon-only buttons are labeled.\n4. **Forms:** every input has a `<label>`; errors are announced, say how to fix them, and are linked with `aria-describedby`.\n5. **Images and media:** informative images have alt text; decorative ones have `alt=\"\"`; videos have captions.\n6. **Color:** contrast 4.5:1 for text, 3:1 for large text and UI parts; color is never the only way information is shown.\n7. **Motion and zoom:** respects `prefers-reduced-motion`; the page works at 200% zoom and 320px width without horizontal scrolling.\n8. **Dynamic content:** updates that matter are announced (`aria-live`); dialogs use proper dialog semantics.\n\nFinish with a short list: blocking issues first, then improvements."
+    },
+    {
+      "name": "ui-component-build",
+      "description": "Workflow for building a new UI component that is reusable, accessible and tested. Use when asked to create or refactor a component.",
+      "body": "# Building a UI component\n\n1. **Check for an existing one.** Search the component library and design system. Extend before you duplicate.\n2. **Define the API.** Props with types and defaults, events it emits, slots or children. Keep it minimal.\n3. **List every state:** default, hover, focus, active, disabled, loading, empty, error, and long or missing content.\n4. **Build it accessible from the start:** correct element, keyboard support, accessible name, focus management.\n5. **Make it responsive:** test the smallest and largest supported widths.\n6. **Style with tokens:** colors, spacing and type from the design tokens, not hard-coded values.\n7. **Test it:** rendering per state, user interactions, and an accessibility check.\n8. **Document it:** a usage example and when not to use it."
+    }
   ]
 }

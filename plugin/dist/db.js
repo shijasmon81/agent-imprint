@@ -74,6 +74,16 @@ CREATE TABLE IF NOT EXISTS remember_offers (
   session_id TEXT,
   text       TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS procedures (
+  id          INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  scope       TEXT NOT NULL DEFAULT 'global',
+  description TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL,
+  UNIQUE (name, scope)
+);
 CREATE INDEX IF NOT EXISTS signals_rule ON signals(rule_id);
 CREATE INDEX IF NOT EXISTS sessions_project ON sessions(project, last_ts);
 `;

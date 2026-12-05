@@ -19,5 +19,22 @@
     "bug-fix-workflow",
     "code-review",
     "pull-request-description"
+  ],
+  "procedures": [
+    {
+      "name": "bug-fix-workflow",
+      "description": "Step-by-step workflow for fixing a bug: reproduce, find the root cause, fix, and prove it. Use when asked to fix a bug, error or failing test.",
+      "body": "# Bug fix workflow\n\n1. **Reproduce.** Get the exact error, input and environment. Write a failing test or a minimal reproduction before changing code.\n2. **Find the root cause.** Read the stack trace from the top of your code, not the framework. Ask \"why\" until you reach the real cause, not the symptom.\n3. **Fix the cause.** Make the smallest change that fixes the root cause. Avoid wrapping the symptom in a try/except.\n4. **Prove it.** The reproduction now passes. Run the related test suite to check nothing else broke.\n5. **Look for siblings.** Search for the same pattern elsewhere in the codebase.\n6. **Report.** Cause, fix, how it was verified, and anything not verified."
+    },
+    {
+      "name": "code-review",
+      "description": "Review a code change for correctness, security, tests and readability. Use when asked to review a diff, pull request or piece of code.",
+      "body": "# Code review\n\nWork through these in order and report findings ranked by severity (blocking, should fix, nit).\n\n1. **Understand the intent.** Read the description or ask what the change is for. Review against that goal.\n2. **Correctness.** Trace the main path and the edge cases: empty input, nulls, large input, concurrency, error paths. Look for off-by-one errors and wrong conditions.\n3. **Security.** Untrusted input reaching queries, shell commands, file paths or HTML; secrets in code or logs; missing authorization checks.\n4. **Tests.** Is the changed behavior covered? Would the tests fail if the change were reverted?\n5. **Readability.** Names, function size, duplication, comments that explain why.\n6. **Scope.** Unrelated changes should be split out.\n\nFor each finding give the file and line, what is wrong, a concrete failure scenario, and a suggested fix. Do not report style preferences as bugs."
+    },
+    {
+      "name": "pull-request-description",
+      "description": "Write a clear pull request description that makes review fast. Use when opening or updating a pull request.",
+      "body": "# Pull request description\n\n1. **Title:** what changes, in the imperative (\"Add retry to payment webhook\").\n2. **Why:** the problem or ticket, in one or two sentences.\n3. **What changed:** the main changes as a short list; call out anything surprising.\n4. **How to test:** exact steps or commands, and what the reviewer should see.\n5. **Risk:** what could break, migrations, feature flags, rollout or rollback notes.\n6. **Screenshots** for UI changes (before and after).\n7. **Not included:** related work left for later.\n\nKeep the pull request small enough to review in one sitting. Split it if the description needs more than one \"why\"."
+    }
   ]
 }

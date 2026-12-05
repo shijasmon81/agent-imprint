@@ -31,7 +31,7 @@ or from a terminal:
 claude plugin marketplace add shijasmon81/ingrain
 claude plugin install ingrain@ingrain
 ```
-Then start a new session. `/ingrain:status`, `/ingrain:tokens`, `/ingrain:rules`, `/ingrain:remember` and `/ingrain:saver` are available,
+Then start a new session. `/ingrain:status`, `/ingrain:tokens`, `/ingrain:rules`, `/ingrain:remember`, `/ingrain:guide`, `/ingrain:procedure` and `/ingrain:saver` are available,
 and the agent can run `ingrain` while the plugin is enabled. Requires Node 22.13+.
 
 For the `ingrain` command in your own terminal, from a clone: `npm install && npm run build && npm link`.
@@ -120,7 +120,17 @@ The build validates it, generates the plugin and the zip, and adds it to the mar
 | `tokens [--days N]` | Token audit |
 | `handoff` | Print the handoff note for this project's last session |
 | `profile list\|set\|add\|remove\|show\|mode` | Role packs |
+| `procedure list [--all]` / `show <name>` | Step-by-step procedures: yours and your roles' (`--all`: every role's) |
+| `procedure add <name> --description "..." [--project <path>] < steps.md` / `remove <name>` | Save your own procedure, e.g. how this project releases |
 | `disable` / `enable` / `doctor` / `debug on\|off` | Safety and diagnostics |
+
+## Guidance while you work
+
+ingrain keeps step-by-step procedures for the work you do: 40 from the role packs (bug fix workflow, code review, month-end close, bank reconciliation, ...) and your own.
+
+- **`/ingrain:guide`** picks the procedure that fits what you are doing and shows it as a checklist that updates as the work moves: `✓ Reproduce · ✓ Root cause · → Fix · ☐ Prove it · ☐ Report`. A step that does not apply is marked `–` with a reason, never skipped silently.
+- **`/ingrain:procedure`** saves your own, for example "how we release this project". It drafts the steps with you, asks you to confirm, and saves them for one project or everywhere. New sessions are told which procedures exist (names only, so it costs a few lines) and the agent reads one when a task matches.
+- **Role suggestions.** With no role chosen, when a message clearly describes one role's work (fixing a failing test, reconciling a bank statement), the agent mentions that role once per session, with the command to turn it on. Ordinary messages suggest nothing. `ingrain ask off` stops these suggestions and the offers to remember preferences.
 
 ## Handoff notes
 

@@ -2,6 +2,7 @@ import { classifyHeuristic } from './classify.ts';
 import type { Db } from './db.ts';
 import { correctionSentence } from './detect.ts';
 import { contentTokens, ruleFromCorrection, similar } from './learn.ts';
+import { suggestRole } from './procedures.ts';
 
 /** At most this many offers per session, so the agent never nags. */
 const MAX_OFFERS = 2;
@@ -42,5 +43,31 @@ export function rememberOffer(db: Db, prompt: string, sessionId: string | undefi
     'First do what they asked. Then end your reply with one short line asking whether ingrain should remember it for future sessions. ' +
     `If they agree, run \`ingrain remember "${quoted}"\` (adjust the wording if they ask). ` +
     'If they decline or do not answer, drop it and do not ask again.'
+  );
+}
+
+/**
+ * When a message clearly describes one role's work and that role is not
+ * active, have the agent mention it once per session. Never when any role is
+ * active: the person has already chosen.
+ */
+export function roleOffer(db: Db, prompt: string, sessionId: string | undefined, activePacks: string[]): string | null {
+  if (activePacks.length) return null;
+  const pack = suggestRole(prompt);
+  if (!pack) return null;
+  const key = 'role:';
+  const asked = db
+    .prepare(`SELECT 1 FROM remember_offers WHERE session_id = ? AND text LIKE ? LIMIT 1`)
+    .get(sessionId ?? '', `${key}%`);
+  if (asked) return null;
+  db.prepare(`INSERT INTO remember_offers (ts, session_id, text) VALUES (?, ?, ?)`).run(
+    new Date().toISOString(), sessionId ?? '', `${key}${pack.id}`,
+  );
+  const procs = (pack.procedures ?? []).map((p) => p.name).join(', ');
+  return (
+    `ingrain: this looks like ${pack.name} work. ingrain has a ${pack.name} role with working standards` +
+    (procs ? ` and step-by-step procedures (${procs})` : '') +
+    '. After handling the request, mention this once in one short line: they can turn it on for every session with ' +
+    `\`ingrain profile add ${pack.id}\`, or for this chat with /ingrain-roles:role-${pack.id}. Do not mention it again.`
   );
 }

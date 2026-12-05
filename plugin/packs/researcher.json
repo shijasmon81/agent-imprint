@@ -16,5 +16,17 @@
   "skills": [
     "literature-review",
     "paper-structure"
+  ],
+  "procedures": [
+    {
+      "name": "literature-review",
+      "description": "Run a systematic literature review and synthesize the results. Use when reviewing research on a topic or writing a related-work section.",
+      "body": "# Literature review\n\n1. **Question:** a focused research question (for example in PICO form: population, intervention, comparison, outcome).\n2. **Search plan:** databases, search strings, date range and language; save the exact queries and dates.\n3. **Criteria:** inclusion and exclusion rules decided before screening.\n4. **Screen:** titles and abstracts, then full texts; record the counts at each stage (PRISMA-style).\n5. **Extract:** for each study the design, sample, methods, key results and quality.\n6. **Appraise:** risk of bias and study quality.\n7. **Synthesize** by theme or by finding, not paper by paper. Note agreements, contradictions and gaps.\n8. **Write up** with full citations. Only cite papers you have actually read; verify every reference exists."
+    },
+    {
+      "name": "paper-structure",
+      "description": "Structure and draft a research paper section by section. Use when writing or revising an academic paper or report.",
+      "body": "# Paper structure\n\n1. **Title:** specific; includes the main finding or method.\n2. **Abstract (150-250 words):** problem, method, main results with numbers, contribution.\n3. **Introduction:** context, the gap, research question, contributions as a list.\n4. **Related work:** organized by theme; show how this work differs.\n5. **Methods:** data, procedure, analysis; enough detail to reproduce.\n6. **Results:** findings only, with effect sizes and uncertainty; tables and figures referenced in the text.\n7. **Discussion:** interpretation, implications, limitations, future work.\n8. **Conclusion:** a short answer to the research question.\n9. **References** in the venue's style, all checked.\n\nWrite the methods and results first, then the introduction, and the abstract last."
+    }
   ]
 }

@@ -6,7 +6,7 @@ const isIngrain = (e) => e.hooks?.some((h) => INGRAIN_HOOK.test(h.command)) ?? f
 /** The shell command Claude Code should run for a given ingrain hook. */
 export function hookCommand(event) {
     const script = process.argv[1];
-    return `"${process.execPath}" --no-warnings "${script}" hook ${event}`;
+    return `node --no-warnings "${script}" hook ${event}`; // node from PATH survives Node upgrades
 }
 const entry = (event, matcher) => ({
     ...(matcher ? { matcher } : {}),

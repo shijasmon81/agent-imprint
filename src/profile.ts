@@ -18,6 +18,15 @@ export interface Pack {
   description: string;
   rules: string[];
   skills?: string[];
+  /** Filled in by the build from skills/<name>/SKILL.md, so the CLI can show and suggest them. */
+  procedures?: PackProcedure[];
+}
+
+export interface PackProcedure {
+  name: string;
+  /** What it is and when to use it ("... Use when asked to fix a bug, error or failing test."). */
+  description: string;
+  body: string;
 }
 
 export const MAX_PACK_RULES = 15;

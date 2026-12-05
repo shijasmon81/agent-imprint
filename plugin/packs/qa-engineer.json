@@ -16,5 +16,17 @@
   "skills": [
     "bug-report",
     "test-plan"
+  ],
+  "procedures": [
+    {
+      "name": "bug-report",
+      "description": "Write a clear, reproducible bug report. Use when reporting or triaging a defect.",
+      "body": "# Bug report\n\n**Title:** what is wrong, where. Example: \"Checkout total ignores discount code on mobile Safari\".\n\n**Environment:** app version or commit, browser or device, OS, account type, test data used.\n\n**Steps to reproduce:**\n1. Numbered, minimal, starting from a known state.\n\n**Expected result:** what should happen, ideally quoting the requirement.\n\n**Actual result:** what happens, including exact error messages.\n\n**Frequency:** always, sometimes (how often), once.\n\n**Severity:** blocker, critical, major or minor (impact on users). **Priority** is set by the team.\n\n**Evidence:** screenshot, video, logs, request IDs.\n\n**Notes:** workaround, when it started, related bugs.\n\nCheck for duplicates before filing, and report one bug per report."
+    },
+    {
+      "name": "test-plan",
+      "description": "Write a test plan for a feature or release. Use when planning testing for a new feature, a change or a release.",
+      "body": "# Test plan\n\n1. **Scope:** what is being tested, what is not, and why.\n2. **Requirements:** list each acceptance criterion; every one needs at least one test.\n3. **Test cases** per requirement:\n   - happy path\n   - boundaries (empty, minimum, maximum, just over the maximum)\n   - invalid input and permissions\n   - error and recovery (network failure, timeouts)\n   - for UI: supported browsers and devices, accessibility\n4. **Test data and environments** needed, and how to reset them.\n5. **Automation:** which cases become automated regression tests.\n6. **Risks:** areas most likely to break or hardest to test; test those first.\n7. **Exit criteria:** for example, no open blocking or critical bugs, all acceptance tests passing.\n\nWrite each case as: ID, steps, expected result."
+    }
   ]
 }

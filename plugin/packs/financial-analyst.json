@@ -17,5 +17,17 @@
   "skills": [
     "forecast-model",
     "variance-analysis"
+  ],
+  "procedures": [
+    {
+      "name": "forecast-model",
+      "description": "Build a driver-based financial forecast with scenarios. Use when creating or updating a revenue, cost or cash forecast.",
+      "body": "# Driver-based forecast\n\n1. **Purpose and horizon:** what decision it supports, period and granularity (monthly, quarterly).\n2. **Inputs sheet:** all assumptions in one place, each with a source and date, color-coded as inputs.\n3. **Drivers:** forecast from operational drivers (customers x price, headcount x cost per head), not by adding a flat percentage.\n4. **History:** start from actuals; check that the drivers explain the past.\n5. **Calculations:** separate from inputs; no hard-coded numbers in formulas.\n6. **Outputs:** P&L summary, cash flow, key KPIs, and charts.\n7. **Scenarios:** base, upside and downside, with the assumptions that differ.\n8. **Checks:** totals balance, signs are correct, figures are consistent with history.\n9. **Document:** a version log and the key assumptions on the front page."
+    },
+    {
+      "name": "variance-analysis",
+      "description": "Analyze budget versus actual (or forecast versus actual) variances and explain them. Use for monthly or quarterly performance reviews.",
+      "body": "# Variance analysis\n\n1. **Set up the table:** line item, actual, budget, variance in amount and %, favorable or unfavorable.\n2. **Set a threshold** for what needs explaining, for example over 5% and over a fixed amount.\n3. **Split material variances into drivers:**\n   - Revenue: volume, price, mix.\n   - Costs: volume, rate, and one-off items.\n4. **Explain the cause** of each driver in business terms, with evidence.\n5. **Classify:** timing (will reverse) or permanent; controllable or not.\n6. **Implications:** effect on the full-year forecast.\n7. **Actions:** what management should do, with owners.\n\nLead with a three-line summary for executives."
+    }
   ]
 }

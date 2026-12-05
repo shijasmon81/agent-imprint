@@ -17,5 +17,17 @@
   "skills": [
     "project-kickoff",
     "risk-review"
+  ],
+  "procedures": [
+    {
+      "name": "project-kickoff",
+      "description": "Prepare a project kickoff: charter, scope, plan and roles. Use when starting a new project or writing a project charter.",
+      "body": "# Project kickoff\n\nProduce a one-page charter, then a plan.\n\n**Charter**\n1. Problem and goal, in one or two sentences.\n2. Success criteria: measurable, with a date.\n3. Scope: in scope and explicitly out of scope.\n4. Stakeholders and roles (who decides, who does, who is informed).\n5. Constraints: budget, deadlines, dependencies.\n6. Top risks with mitigations.\n\n**Plan**\n1. Milestones and deliverables with owners and dates.\n2. Dependencies between them.\n3. Communication rhythm: who gets which update, how often.\n4. How changes to scope will be requested and approved."
+    },
+    {
+      "name": "risk-review",
+      "description": "Run a project risk review and update the risk log. Use for regular risk reviews or when a project seems at risk.",
+      "body": "# Risk review\n\n1. **Collect risks** from the team: technical, people, dependencies, schedule, budget, scope, external.\n2. **Write each as cause, event and effect:** \"Because X, Y may happen, which would cause Z.\"\n3. **Score** likelihood and impact from 1 to 5; exposure = likelihood x impact.\n4. **Choose a response** for each: avoid, reduce, transfer or accept, with a concrete action.\n5. **Assign an owner and a review date** for every risk.\n6. **Define triggers:** early signs that the risk is happening.\n7. **Escalate** anything with high exposure and no workable mitigation.\n8. **Close** risks that have passed, and record any that turned into issues."
+    }
   ]
 }

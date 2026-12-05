@@ -17,5 +17,17 @@
   "skills": [
     "model-card",
     "model-release-checklist"
+  ],
+  "procedures": [
+    {
+      "name": "model-card",
+      "description": "Write a model card documenting a model's purpose, data, performance and limits. Use when documenting or handing over a model.",
+      "body": "# Model card\n\n1. **Model details:** name, version, date, owner, model type.\n2. **Intended use:** the task it is for, and uses it is not suitable for.\n3. **Training data:** sources, time range, size, known gaps or biases, preprocessing.\n4. **Evaluation data:** how it differs from training data.\n5. **Metrics:** main metric with confidence intervals, plus results on important segments.\n6. **Limitations and risks:** where it fails, and what could go wrong if misused.\n7. **Ethical considerations:** people affected, fairness checks done.\n8. **Operations:** inputs and outputs, latency, monitoring, retraining schedule, how to roll back."
+    },
+    {
+      "name": "model-release-checklist",
+      "description": "Checklist before releasing a machine learning model to production. Use when shipping, replacing or retraining a production model.",
+      "body": "# Model release checklist\n\n1. **Reproducible:** data snapshot, code commit, config and seed are recorded; the model can be rebuilt.\n2. **Beats the current model** on the agreed offline metric, on a held-out set that matches production.\n3. **Slices:** performance checked on important segments and edge cases, not just the average.\n4. **Serving parity:** the same features are computed the same way in training and serving; a sample of production requests gives the same predictions offline and online.\n5. **Budgets met:** latency (p50 and p99), memory and cost per prediction.\n6. **Safety:** behavior on bad input (missing fields, out-of-range values) is defined.\n7. **Rollout:** shadow or canary first, with a success metric and a stop condition.\n8. **Monitoring:** input drift, prediction distribution, errors and the business metric, each with alerts.\n9. **Rollback:** the previous model can be restored with one command.\n10. **Documentation:** a model card (see model-card)."
+    }
   ]
 }

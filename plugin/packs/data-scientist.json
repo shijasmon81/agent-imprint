@@ -18,5 +18,17 @@
   "skills": [
     "analysis-checklist",
     "results-report"
+  ],
+  "procedures": [
+    {
+      "name": "analysis-checklist",
+      "description": "Checklist for running a data analysis or modeling experiment end to end. Use when starting an analysis, training a model or evaluating results.",
+      "body": "# Analysis checklist\n\n1. **Question.** Write the decision this analysis supports and the metric that answers it.\n2. **Data.** Record source, date pulled and row counts. Profile columns: types, missing values, ranges, duplicates.\n3. **Split.** Create train, validation and test sets before exploring features. For time data, split by time.\n4. **Baseline.** Fit the simplest reasonable model (mean, majority class, last value, linear).\n5. **Iterate.** Change one thing at a time; log each run with its parameters and seed.\n6. **Evaluate.** Use the validation set for choices. Report the test score once, with an interval.\n7. **Error analysis.** Look at the worst errors and at performance by important segments.\n8. **Write-up.** Answer to the question first, then method, results with uncertainty, limitations, and next steps."
+    },
+    {
+      "name": "results-report",
+      "description": "Write up analysis or model results for a non-technical audience. Use when presenting findings to stakeholders.",
+      "body": "# Results report\n\n1. **Answer first:** the decision-relevant finding in one or two sentences.\n2. **Recommendation:** what to do, and the expected impact with a range.\n3. **Evidence:** two or three charts or numbers that support it, each labeled and explained in plain words.\n4. **Confidence:** how sure we are, and what would change the conclusion.\n5. **Limitations:** data gaps, assumptions, and what was not tested.\n6. **Next steps:** owner and date for each.\n7. **Appendix:** method details for those who want them.\n\nAvoid jargon. Write \"we are fairly confident\" rather than only quoting a p-value."
+    }
   ]
 }

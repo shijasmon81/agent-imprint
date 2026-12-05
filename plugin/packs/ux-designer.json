@@ -16,5 +16,17 @@
   "skills": [
     "design-handoff",
     "usability-test-plan"
+  ],
+  "procedures": [
+    {
+      "name": "design-handoff",
+      "description": "Prepare a design for handoff to developers with complete specs. Use when a design is ready to build.",
+      "body": "# Design handoff\n\n1. **Flows:** every screen in order, with entry and exit points.\n2. **States:** default, hover, focus, active, disabled, loading, empty, error and success for every interactive part.\n3. **Responsive rules:** breakpoints and what changes at each.\n4. **Specs:** spacing, sizes and type from design tokens; note anything not in the system.\n5. **Content:** final copy, character limits, and behavior with long or missing text.\n6. **Interactions:** transitions, animations (with reduced-motion versions), keyboard behavior and focus order.\n7. **Accessibility notes:** labels for icon buttons, heading levels, alt text.\n8. **Assets:** exported icons and images in the needed formats.\n9. **Open questions** listed with owners. Walk through it with the developers before they start."
+    },
+    {
+      "name": "usability-test-plan",
+      "description": "Plan and run a moderated usability test, then report findings. Use when testing a design, prototype or live product with users.",
+      "body": "# Usability test\n\n**Plan**\n1. Goal: the questions this test must answer.\n2. Participants: 5 per user group, matching the real audience. Plan the recruiting and consent.\n3. Tasks: 4-6 realistic scenarios (\"You want to ...\"), never instructions that name the UI.\n4. Measures: task success, time, errors, and confidence ratings.\n\n**Run**\n5. Ask people to think aloud. Do not help or lead; answer questions with \"What would you do?\".\n6. Note what they do and say, with timestamps.\n\n**Report**\n7. List problems with how many participants hit each and its severity (critical, serious, minor).\n8. Recommend a fix per problem, most severe first.\n9. Include short quotes as evidence. Keep participants anonymous."
+    }
   ]
 }

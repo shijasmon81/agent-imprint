@@ -16,5 +16,17 @@
   "skills": [
     "job-description",
     "structured-interview"
+  ],
+  "procedures": [
+    {
+      "name": "job-description",
+      "description": "Write an inclusive, accurate job description. Use when opening a new role or rewriting a job ad.",
+      "body": "# Job description\n\n1. **Title:** a standard, searchable title; no internal jargon.\n2. **About the role:** why it exists and the impact it will have, in two or three sentences.\n3. **What you will do:** 5-7 responsibilities, starting with verbs.\n4. **What you need:** only true must-haves; long wish lists discourage qualified people from applying.\n5. **Nice to have:** clearly marked as optional.\n6. **What we offer:** pay range (where allowed or required), benefits, flexibility, growth.\n7. **Process:** the interview stages and timeline.\n8. **Inclusion statement** and how to request adjustments.\n\nCheck the wording for gendered or exclusionary terms, and avoid years-of-experience rules where skills matter more."
+    },
+    {
+      "name": "structured-interview",
+      "description": "Design a structured interview with consistent questions and scoring. Use when planning interviews for a role.",
+      "body": "# Structured interview\n\n1. **Competencies:** 4-6 skills or behaviors the role really needs, from the job description.\n2. **Questions:** for each competency, one behavioral (\"Tell me about a time ...\") or situational (\"What would you do if ...\") question, asked the same way to every candidate.\n3. **Scoring guide:** a 1-4 scale with what a weak, good and strong answer looks like, written before interviewing.\n4. **Panel:** assign competencies to interviewers so they do not overlap.\n5. **During:** take notes on evidence, not impressions. Score independently before discussing.\n6. **Debrief:** compare scores against the guide; the evidence decides.\n7. **Record** the decision and its reasons.\n\nLeave out questions about age, family, health, religion, nationality or other protected topics."
+    }
   ]
 }
